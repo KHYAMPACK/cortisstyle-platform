@@ -1,3 +1,4 @@
+import { CarrierError, type CarrierFailureKind } from "@/lib/tr/shipping/carrier";
 import { getShippingProviderId } from "@/lib/tr/shipping/registry";
 import { DEFAULT_APPAREL_PACKAGE } from "@/lib/tr/shipping/types";
 import type { TrShippingRate, TrShippingTrace } from "@/lib/tr/shipping/types";
@@ -5,22 +6,12 @@ import type { TrOrderWithItems } from "@/types/tr-marketplace";
 
 const DEFAULT_BASE = "https://basitkargo.com/api";
 
-export type BasitKargoFailureKind =
-  | "balance"
-  | "address"
-  | "auth"
-  | "rate_limit"
-  | "unknown";
+export type BasitKargoFailureKind = CarrierFailureKind;
 
-export class BasitKargoError extends Error {
-  readonly status: number;
-  readonly kind: BasitKargoFailureKind;
-
+export class BasitKargoError extends CarrierError {
   constructor(message: string, status: number) {
-    super(message);
+    super(message, status, classifyBasitKargoFailure(message, status));
     this.name = "BasitKargoError";
-    this.status = status;
-    this.kind = classifyBasitKargoFailure(message, status);
   }
 }
 

@@ -16,6 +16,7 @@ import type {
   TrShippingProviderId,
 } from "@/types/tr-marketplace";
 import { sanitizeProductFeatures } from "@/lib/tr/catalog/productFeatures";
+import { isShippingProviderId } from "@/lib/tr/shipping/registry";
 import { sanitizeSeo } from "@/lib/tr/seo/seoFields";
 import { readTrackingConfig } from "@/lib/tr/tracking/config";
 import { isUnitType } from "@/lib/tr/productUnits";
@@ -269,7 +270,7 @@ export function mapProductRow(row: Record<string, unknown>): TrProduct {
 }
 
 function readShippingProvider(value: unknown): TrShippingProviderId | null {
-  return value === "basitkargo" ? "basitkargo" : null;
+  return isShippingProviderId(value) ? value : null;
 }
 
 function readShippingBlock(value: unknown): TrOrderShipment["block"] {

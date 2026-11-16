@@ -8,7 +8,7 @@ import {
   basitKargoGetOrder,
   getBasitKargoTokenForSlug,
 } from "@/lib/tr/shipping/providers/basitKargo";
-import { persistBasitShipmentPayload } from "@/lib/tr/shipping/ownerShipment";
+import { persistBasitShipmentPayload } from "@/lib/tr/shipping/providers/basitKargoCarrier";
 import { getShippingProviderId } from "@/lib/tr/shipping/registry";
 
 export const runtime = "nodejs";

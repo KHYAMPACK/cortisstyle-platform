@@ -9,7 +9,7 @@ import { getDemoShopperOrder } from "@/lib/tr/commerce/demoShopperOrders";
 import { verifyOrderConfirmToken } from "@/lib/tr/orderConfirmToken";
 import { getOrderByIdAdmin } from "@/lib/tr/orders";
 import { trackingStepFromProviderStatus } from "@/lib/tr/shipping/mapFulfillment";
-import { refreshBasitKargoOrder } from "@/lib/tr/shipping/ownerShipment";
+import { refreshCarrierOrder } from "@/lib/tr/shipping/ownerShipment";
 import { getShippingProviderId } from "@/lib/tr/shipping/registry";
 import { hasPurchasedShippingLabel } from "@/lib/tr/shipping/types";
 import { safeGetBoutiqueStorefront, safeGetPublicBoutique } from "@/lib/tr/publicData";
@@ -72,7 +72,7 @@ export default async function BoutiqueOrderTrackingPage({
   }
 
   const provider = getShippingProviderId(boutique.slug);
-  if (provider !== "basitkargo" || !order.shipment.externalId) {
+  if (!provider || !order.shipment.externalId) {
     return (
       <div className="mx-auto max-w-3xl px-5 py-10 md:px-8 md:py-14">
         <h1 className="font-serif text-3xl tracking-tight text-neutral-950">
@@ -87,7 +87,7 @@ export default async function BoutiqueOrderTrackingPage({
     );
   }
 
-  order = await refreshBasitKargoOrder(boutique.slug, order);
+  order = await refreshCarrierOrder(boutique.slug, order);
   const step = trackingStepFromProviderStatus(order.shipment.status);
   const trackingNumber =
     order.shipment.trackingCode ||

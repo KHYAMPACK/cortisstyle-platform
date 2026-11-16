@@ -9,10 +9,9 @@ import {
 } from "@/lib/tr/orders";
 import {
   cancelLiveShipmentForCancelledOrder,
-  refreshBasitKargoOrder,
+  refreshCarrierOrder,
 } from "@/lib/tr/shipping/ownerShipment";
 import { boutiqueOffersIyzicoCheckout } from "@/lib/tr/payments/registry";
-import { getShippingProviderId } from "@/lib/tr/shipping/registry";
 import type { TrFulfillmentStatus } from "@/types/tr-marketplace";
 
 export const runtime = "nodejs";
@@ -57,9 +56,7 @@ export async function GET(request: Request, context: RouteContext) {
     return Response.json({ error: "Sipariş bulunamadı." }, { status: 404 });
   }
 
-  if (getShippingProviderId(boutique.slug) === "basitkargo") {
-    order = await refreshBasitKargoOrder(boutique.slug, order);
-  }
+  order = await refreshCarrierOrder(boutique.slug, order);
 
   // An unpaid card checkout is not an order yet — but an order the owner created by
   // hand (manual) is, even unpaid.

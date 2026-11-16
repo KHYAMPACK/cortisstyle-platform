@@ -2,12 +2,9 @@ import {
   requireOwnedBoutique,
   requireTrOwner,
 } from "@/lib/tr/ownerAuth";
+import { CarrierError, CarrierLabelGoneError } from "@/lib/tr/shipping/carrier";
 import { wrapShipmentLabelHtml } from "@/lib/tr/shipping/labelHtml";
-import { BasitKargoError } from "@/lib/tr/shipping/providers/basitKargo";
-import {
-  BasitLabelGoneError,
-  getBoutiqueShipmentLabelSvg,
-} from "@/lib/tr/shipping/ownerShipment";
+import { getBoutiqueShipmentLabel } from "@/lib/tr/shipping/ownerShipment";
 
 export const runtime = "nodejs";
 
@@ -17,6 +14,9 @@ interface RouteContext {
 
 /**
  * GET /api/tr/owner/orders/[id]/shipment/label?boutiqueId=
+ *
+ * An SVG label (Basit Kargo) is also offered wrapped in a printable HTML page; any other
+ * format a carrier delivers (a PDF, say) is passed through as it is.
  */
 export async function GET(request: Request, context: RouteContext) {
   const authResult = await requireTrOwner(request);
@@ -34,30 +34,42 @@ export async function GET(request: Request, context: RouteContext) {
   }
 
   try {
-    const svg = await getBoutiqueShipmentLabelSvg(boutique, id);
-    const accept = request.headers.get("accept") ?? "";
-    if (/\btext\/html\b/i.test(accept)) {
-      return new Response(wrapShipmentLabelHtml(svg), {
+    const label = await getBoutiqueShipmentLabel(boutique, id);
+    if (
+      /^image\/svg\+xml/i.test(label.contentType) &&
+      typeof label.body === "string"
+    ) {
+      const accept = request.headers.get("accept") ?? "";
+      if (/\btext\/html\b/i.test(accept)) {
+        return new Response(wrapShipmentLabelHtml(label.body), {
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Content-Disposition": `inline; filename="kargo-${id.slice(0, 8)}.html"`,
+          },
+        });
+      }
+      return new Response(label.body, {
         headers: {
-          "Content-Type": "text/html; charset=utf-8",
-          "Content-Disposition": `inline; filename="kargo-${id.slice(0, 8)}.html"`,
+          "Content-Type": "image/svg+xml; charset=utf-8",
+          "Content-Disposition": `inline; filename="kargo-${id.slice(0, 8)}.svg"`,
         },
       });
     }
-    return new Response(svg, {
+    const extension = /^application\/pdf/i.test(label.contentType) ? ".pdf" : "";
+    return new Response(Buffer.from(label.body), {
       headers: {
-        "Content-Type": "image/svg+xml; charset=utf-8",
-        "Content-Disposition": `inline; filename="kargo-${id.slice(0, 8)}.svg"`,
+        "Content-Type": label.contentType,
+        "Content-Disposition": `inline; filename="kargo-${id.slice(0, 8)}${extension}"`,
       },
     });
   } catch (error) {
-    if (error instanceof BasitLabelGoneError) {
+    if (error instanceof CarrierLabelGoneError) {
       return Response.json(
         { error: error.message, order: error.order, stale: true },
         { status: 409 },
       );
     }
-    if (error instanceof BasitKargoError) {
+    if (error instanceof CarrierError) {
       return Response.json({ error: error.message }, { status: 502 });
     }
     const message =

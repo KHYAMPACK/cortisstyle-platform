@@ -18,7 +18,7 @@ import {
 } from "@/lib/tr/orders/priceManualLine";
 import { createOrderAdmin, getOrderByIdAdmin } from "@/lib/tr/orders";
 import { listProductsByIdsAdmin } from "@/lib/tr/products";
-import { boutiqueHasCarrierIntegration } from "@/lib/tr/shipping/registry";
+import { getShippingProviderId } from "@/lib/tr/shipping/registry";
 import type { TrBoutique, TrOrderWithItems } from "@/types/tr-marketplace";
 
 /**
@@ -168,7 +168,7 @@ export async function createManualOrder(args: {
       discountKurus: totals.discountKurus,
       discountTitle: totals.discountKurus > 0 ? draft.adjustment?.title || "İndirim" : null,
       shippingFeeKurus: totals.shippingKurus,
-      shippingProvider: boutiqueHasCarrierIntegration(boutique.slug) ? "basitkargo" : null,
+      shippingProvider: getShippingProviderId(boutique.slug),
       channel: "manual",
       customerNote: draft.customerNote,
       decrementInventory: true,

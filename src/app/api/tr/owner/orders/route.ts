@@ -9,7 +9,7 @@ import { isOwnerListedOrder } from "@/lib/tr/orderNotifications";
 import { readManualOrderDraft } from "@/lib/tr/orders/manualOrder";
 import { listOrdersByBoutiqueIdAdmin } from "@/lib/tr/orders";
 import { boutiqueOffersIyzicoCheckout } from "@/lib/tr/payments/registry";
-import { refreshBasitShipmentsForOrders } from "@/lib/tr/shipping/ownerShipment";
+import { refreshCarrierShipmentsForOrders } from "@/lib/tr/shipping/ownerShipment";
 
 export const runtime = "nodejs";
 
@@ -42,7 +42,7 @@ export async function GET(request: Request) {
     const listed = (await listOrdersByBoutiqueIdAdmin(boutique.id)).filter(
       (order) => isOwnerListedOrder(order, { cardCheckout }),
     );
-    const orders = await refreshBasitShipmentsForOrders(
+    const orders = await refreshCarrierShipmentsForOrders(
       boutique.slug,
       listed,
     );

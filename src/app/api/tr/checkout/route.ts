@@ -32,7 +32,10 @@ import {
   quoteCheckoutShippingFee,
   shippingFeeConfigOf,
 } from "@/lib/tr/shipping/quoteShipping";
-import { boutiqueHasCarrierIntegration } from "@/lib/tr/shipping/registry";
+import {
+  boutiqueHasCarrierIntegration,
+  getShippingProviderId,
+} from "@/lib/tr/shipping/registry";
 import type {
   CreateTrOrderInput,
   TrBoutiquePublic,
@@ -193,8 +196,8 @@ export async function POST(request: Request) {
         ? 0
         : (quoteCheckoutShippingFee(shippingFeeConfigOf(boutique), checkout.lines)
             ?.feeKurus ?? 0);
-      if (boutiqueSlug && boutiqueHasCarrierIntegration(boutiqueSlug)) {
-        shippingProvider = "basitkargo";
+      if (boutiqueSlug) {
+        shippingProvider = getShippingProviderId(boutiqueSlug);
       }
     }
 

@@ -6,15 +6,13 @@ import { getOrderByIdAdmin, updateOrderShipmentAdmin } from "@/lib/tr/orders";
 import { boutiqueOffersIyzicoCheckout } from "@/lib/tr/payments/registry";
 import { validateManualShipment } from "@/lib/tr/shipping/manualShipment";
 import { getShippingProviderId } from "@/lib/tr/shipping/registry";
-import {
-  BasitKargoError,
-} from "@/lib/tr/shipping/providers/basitKargo";
+import { CarrierError } from "@/lib/tr/shipping/carrier";
 import {
   autoFulfillPaidShipment,
   cancelBoutiqueShipmentBarcode,
   createBoutiqueShipment,
   listBoutiqueShipmentRates,
-  refreshBasitKargoOrder,
+  refreshCarrierOrder,
   retryShipmentAfterAddressEdit,
   shopperTrackingPath,
 } from "@/lib/tr/shipping/ownerShipment";
@@ -27,7 +25,7 @@ interface RouteContext {
 }
 
 function jsonError(error: unknown, fallback: string, status = 500) {
-  if (error instanceof BasitKargoError) {
+  if (error instanceof CarrierError) {
     return Response.json({ error: error.message }, { status: error.status >= 400 && error.status < 600 ? error.status : 502 });
   }
   const message = error instanceof Error ? error.message : fallback;
@@ -72,10 +70,7 @@ export async function GET(request: Request, context: RouteContext) {
   }
 
   const provider = getShippingProviderId(boutique.slug);
-  const live =
-    provider === "basitkargo"
-      ? await refreshBasitKargoOrder(boutique.slug, order)
-      : order;
+  const live = await refreshCarrierOrder(boutique.slug, order);
   return Response.json({
     provider,
     order: {
@@ -169,7 +164,7 @@ export async function POST(request: Request, context: RouteContext) {
       });
       if (!order) {
         return Response.json(
-          { error: "Etiket üretilemedi. Basit Kargo bakiyesini kontrol edin." },
+          { error: "Etiket üretilemedi. Kargo hesabınızı kontrol edin." },
           { status: 502 },
         );
       }

@@ -11,6 +11,15 @@ const SHIPPING_BY_SLUG: Partial<Record<string, TrShippingProviderId>> = {
   lilabutik: "basitkargo",
 };
 
+/** Every provider id, as a full `Record` so a new id cannot be forgotten here. */
+const KNOWN_PROVIDER_IDS: Record<TrShippingProviderId, true> = {
+  basitkargo: true,
+};
+
+export function isShippingProviderId(value: unknown): value is TrShippingProviderId {
+  return typeof value === "string" && Object.hasOwn(KNOWN_PROVIDER_IDS, value);
+}
+
 export function getShippingProviderId(
   boutiqueSlug: string,
 ): TrShippingProviderId | null {

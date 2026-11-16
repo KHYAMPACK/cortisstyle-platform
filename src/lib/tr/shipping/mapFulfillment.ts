@@ -1,6 +1,9 @@
 import type { TrFulfillmentStatus } from "@/types/tr-marketplace";
 
-/** Map Basit Kargo status → panel fulfillment. Never un-cancel. */
+/**
+ * Map a carrier status → panel fulfillment. Never un-cancel. These are the shared status
+ * words (Basit Kargo's); a carrier integration translates its own statuses into them.
+ */
 export function fulfillmentFromProviderStatus(
   current: TrFulfillmentStatus,
   providerStatus: string | null | undefined,
