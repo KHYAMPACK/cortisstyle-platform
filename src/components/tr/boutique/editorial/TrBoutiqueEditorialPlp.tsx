@@ -8,7 +8,12 @@ import { useStorefrontTaxonomy } from "@/components/tr/boutique/TrBoutiqueTaxono
 import { TrBoutiqueAtelierPlp } from "@/components/tr/boutique/editorial/TrBoutiqueAtelierPlp";
 import { TrBoutiqueEditorialProductCard } from "@/components/tr/boutique/editorial/TrBoutiqueEditorialProductCard";
 import { TrBoutiqueNaturalPlp } from "@/components/tr/boutique/natural/TrBoutiqueNaturalPlp";
-import { isAtelierEditorialSkin, isNaturalEditorialSkin } from "@/lib/tr/boutiqueHome";
+import { TrBoutiqueSoftPlp } from "@/components/tr/boutique/soft/TrBoutiqueSoftPlp";
+import {
+  isAtelierEditorialSkin,
+  isNaturalEditorialSkin,
+  isSoftEditorialSkin,
+} from "@/lib/tr/boutiqueHome";
 import { trBoutiquePath, trBoutiqueProductsPath } from "@/lib/tr/paths";
 import { resolveProductColors } from "@/lib/tr/productOptions";
 import type { TrStorefrontTaxonomy } from "@/lib/tr/categories/taxonomy";
@@ -59,6 +64,18 @@ export function TrBoutiqueEditorialPlp({
   if (isNaturalEditorialSkin(boutique.slug)) {
     return (
       <TrBoutiqueNaturalPlp
+        boutique={boutique}
+        products={products}
+        categoryId={categoryId}
+        categoryScope={categoryScope}
+        intro={intro}
+      />
+    );
+  }
+
+  if (isSoftEditorialSkin(boutique.slug)) {
+    return (
+      <TrBoutiqueSoftPlp
         boutique={boutique}
         products={products}
         categoryId={categoryId}

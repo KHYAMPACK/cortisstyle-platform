@@ -24,11 +24,17 @@ import type { TrProductWithBoutique } from "@/types/tr-marketplace";
 interface TrBoutiquePdpInfoSectionsProps {
   product: TrProductWithBoutique;
   branded: boolean;
+  /**
+   * Soft skin: the description joins the sections, everything but delivery starts
+   * closed, so the buying column stays short enough to follow the scroll.
+   */
+  soft?: boolean;
 }
 
 export function TrBoutiquePdpInfoSections({
   product,
   branded,
+  soft = false,
 }: TrBoutiquePdpInfoSectionsProps) {
   const featureRows = listProductFeatureRows(product.features, {
     color: formatColorLabel(resolveProductColors(product)),
@@ -46,6 +52,46 @@ export function TrBoutiquePdpInfoSections({
     product.boutique,
   );
   const rule = branded ? "border-black/8" : "border-blueprint-border";
+
+  if (soft) {
+    const softRule = "border-[color:var(--soft-line)]";
+    return (
+      <div className={`mt-6 border-t ${softRule}`}>
+        <PdpAccordion title="Teslimat ve iade" rule={softRule} defaultOpen>
+          <DeliveryBody delivery={delivery} />
+        </PdpAccordion>
+        {product.descriptionHtml ? (
+          <PdpAccordion title="Ürün açıklaması" rule={softRule}>
+            <div
+              className="rich-prose text-[14px] leading-relaxed text-neutral-800"
+              dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
+            />
+          </PdpAccordion>
+        ) : product.description ? (
+          <PdpAccordion title="Ürün açıklaması" rule={softRule}>
+            <p className="text-[14px] leading-relaxed whitespace-pre-line text-neutral-800">{product.description}</p>
+          </PdpAccordion>
+        ) : null}
+        {featureRows.length > 0 ? (
+          <PdpAccordion title="Ürün özellikleri" rule={softRule}>
+            <dl className="space-y-2.5 text-[14px] leading-relaxed">
+              {featureRows.map((row) => (
+                <div key={row.key} className="flex flex-wrap gap-x-2">
+                  <dt className="font-medium text-neutral-800">{row.label}:</dt>
+                  <dd className="text-neutral-700">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </PdpAccordion>
+        ) : null}
+        {showCare ? (
+          <PdpAccordion title="İçerik ve bakım" rule={softRule}>
+            <CareGuideList care={care} />
+          </PdpAccordion>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div className={`mt-6 border-t pt-1 ${rule}`}>
@@ -72,26 +118,32 @@ export function TrBoutiquePdpInfoSections({
       ) : null}
 
       <PdpAccordion title="Teslimat ve İade" rule={rule} defaultOpen>
-        <div className="space-y-3 text-[13px] leading-relaxed text-neutral-800">
-          {delivery.paragraphs.map((runs, index) => (
-            <p key={index}>
-              {runs.map((run, runIndex) => (
-                <PolicyRun key={runIndex} run={run} />
-              ))}
-            </p>
-          ))}
-          {delivery.legalHref ? (
-            <p>
-              <TrSoftNavLink
-                href={delivery.legalHref}
-                className="underline underline-offset-2 decoration-black/25 hover:decoration-black/60"
-              >
-                İade koşullarının ayrıntısı
-              </TrSoftNavLink>
-            </p>
-          ) : null}
-        </div>
+        <DeliveryBody delivery={delivery} />
       </PdpAccordion>
+    </div>
+  );
+}
+
+function DeliveryBody({ delivery }: { delivery: ReturnType<typeof getPdpDeliverySummary> }) {
+  return (
+    <div className="space-y-3 text-[13px] leading-relaxed text-neutral-800">
+      {delivery.paragraphs.map((runs, index) => (
+        <p key={index}>
+          {runs.map((run, runIndex) => (
+            <PolicyRun key={runIndex} run={run} />
+          ))}
+        </p>
+      ))}
+      {delivery.legalHref ? (
+        <p>
+          <TrSoftNavLink
+            href={delivery.legalHref}
+            className="underline underline-offset-2 decoration-black/25 hover:decoration-black/60"
+          >
+            İade koşullarının ayrıntısı
+          </TrSoftNavLink>
+        </p>
+      ) : null}
     </div>
   );
 }

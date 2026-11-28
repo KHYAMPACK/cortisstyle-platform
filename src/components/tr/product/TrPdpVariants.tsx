@@ -90,11 +90,17 @@ export function TrPdpVariantsProvider({
 }
 
 /** The gallery, following the chosen colour. */
-export function TrPdpVariantGallery({ title }: { title: string }) {
+export function TrPdpVariantGallery({
+  title,
+  layout,
+}: {
+  title: string;
+  layout?: "carousel" | "grid";
+}) {
   const variants = usePdpVariants();
   const images = variants?.gallery ?? [];
   // Remount on a new set of photos so the gallery starts at the first one.
-  return <TrProductGallery key={images.join("|")} product={{ title, images }} />;
+  return <TrProductGallery key={images.join("|")} product={{ title, images }} layout={layout} />;
 }
 
 /**

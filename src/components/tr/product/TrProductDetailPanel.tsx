@@ -20,7 +20,11 @@ import { TrPurchaseActions } from "@/components/tr/TrPurchaseActions";
 import { TrSizeGateSheet } from "@/components/tr/TrSizeGateSheet";
 import { TrSoftNavLink } from "@/components/tr/TrSoftNavLink";
 import { useStorefrontTaxonomy } from "@/components/tr/boutique/TrBoutiqueTaxonomy";
-import { EDITORIAL_SALE_RED, isAtelierEditorialSkin } from "@/lib/tr/boutiqueHome";
+import {
+  EDITORIAL_SALE_RED,
+  isAtelierEditorialSkin,
+  isSoftEditorialSkin,
+} from "@/lib/tr/boutiqueHome";
 import { beginBuyNowCheckout, type TrPurchaseIntent } from "@/lib/tr/buyNow";
 import { getProductCoverImageFor } from "@/lib/tr/productImages";
 import {
@@ -59,6 +63,7 @@ export function TrProductDetailPanel({
   const colors = useMemo(() => resolveProductColors(product), [product]);
   const accent = resolveBoutiqueThemeAccent(product.boutique);
   const atelier = isAtelierEditorialSkin(product.boutique.slug);
+  const soft = isSoftEditorialSkin(product.boutique.slug);
   const categoryLabel = useStorefrontTaxonomy().label(product.category);
   const isAvailable = product.status === "available";
   const cart = useTrScopedCart();
@@ -166,10 +171,131 @@ export function TrProductDetailPanel({
     });
   };
 
+  // Soft skin: the buy buttons come right after the choices, the details below them.
+  const details = (
+    <>
+      {modelScale ? (
+        <TrBoutiqueModelMeasurements scale={modelScale} />
+      ) : null}
+
+      <dl
+        className={`mt-6 space-y-3 text-[12px] ${
+          branded
+            ? "border-t border-black/5 pt-6"
+            : "border-t border-blueprint-border pt-6"
+        }`}
+      >
+        {!branded ? (
+          <div className="flex gap-4">
+            <dt className="text-meta w-28 shrink-0 tracking-[0.12em] uppercase">
+              Satıcı
+            </dt>
+            <dd>
+              <TrSoftNavLink
+                href={trBoutiquePath(product.boutique.slug)}
+                className="text-jet-black underline underline-offset-2"
+              >
+                {product.boutique.name}
+              </TrSoftNavLink>
+            </dd>
+          </div>
+        ) : null}
+        {product.conditionLabel ? (
+          <div className="flex gap-4">
+            <dt
+              className={
+                branded
+                  ? "w-28 shrink-0 text-neutral-500"
+                  : "text-meta w-28 shrink-0 tracking-[0.12em] uppercase"
+              }
+            >
+              Durum
+            </dt>
+            <dd>{product.conditionLabel}</dd>
+          </div>
+        ) : null}
+        {categoryLabel ? (
+          <div className="flex gap-4">
+            <dt
+              className={
+                branded
+                  ? "w-28 shrink-0 text-neutral-500"
+                  : "text-meta w-28 shrink-0 tracking-[0.12em] uppercase"
+              }
+            >
+              Kategori
+            </dt>
+            <dd>{categoryLabel}</dd>
+          </div>
+        ) : null}
+        <div className="flex gap-4">
+          <dt
+            className={
+              branded
+                ? "w-28 shrink-0 text-neutral-500"
+                : "text-meta w-28 shrink-0 tracking-[0.12em] uppercase"
+            }
+          >
+            Stok
+          </dt>
+          <dd>
+            {pdp && variant && variant.stock <= 0
+              ? `${pdp.label} stokta yok`
+              : sizeOutOfStock
+                ? `${selectedSize} stokta yok`
+                : isAvailable
+                  ? "Satışta"
+                  : "Satıldı"}
+          </dd>
+        </div>
+      </dl>
+
+      {product.descriptionHtml && !atelier ? (
+        <div
+          className={`mt-6 pt-6 ${
+            branded
+              ? "border-t border-black/5"
+              : "border-t border-blueprint-border"
+          }`}
+        >
+          <p className="text-[11px] tracking-[0.1em] text-neutral-500 uppercase">
+            Ürün detay
+          </p>
+          <div
+            className="rich-prose mt-3 text-[14px] leading-relaxed text-neutral-800"
+            dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
+          />
+        </div>
+      ) : product.description ? (
+        <div
+          className={`mt-6 pt-6 ${
+            branded
+              ? "border-t border-black/5"
+              : "border-t border-blueprint-border"
+          }`}
+        >
+          {!branded ? (
+            <p className="text-meta text-[10px] tracking-[0.18em] uppercase">
+              Ürün Detay
+            </p>
+          ) : (
+            <p className="text-[11px] tracking-[0.1em] text-neutral-500 uppercase">
+              Ürün Detay
+            </p>
+          )}
+          <p className="mt-3 text-[13px] leading-relaxed text-neutral-800">
+            {product.description}
+          </p>
+        </div>
+      ) : null}
+
+    </>
+  );
+
   return (
     <>
       <div className="pb-24 md:pb-0">
-        <TrBackButton fallbackHref={backFallback} className={backClass} />
+        {soft ? null : <TrBackButton fallbackHref={backFallback} className={backClass} />}
 
         {!branded ? (
           <p className="text-meta mt-6 text-[9px] tracking-[0.5em] uppercase">
@@ -279,120 +405,7 @@ export function TrProductDetailPanel({
         />
         )}
 
-        {modelScale ? (
-          <TrBoutiqueModelMeasurements scale={modelScale} />
-        ) : null}
-
-        <dl
-          className={`mt-6 space-y-3 text-[12px] ${
-            branded
-              ? "border-t border-black/5 pt-6"
-              : "border-t border-blueprint-border pt-6"
-          }`}
-        >
-          {!branded ? (
-            <div className="flex gap-4">
-              <dt className="text-meta w-28 shrink-0 tracking-[0.12em] uppercase">
-                Satıcı
-              </dt>
-              <dd>
-                <TrSoftNavLink
-                  href={trBoutiquePath(product.boutique.slug)}
-                  className="text-jet-black underline underline-offset-2"
-                >
-                  {product.boutique.name}
-                </TrSoftNavLink>
-              </dd>
-            </div>
-          ) : null}
-          {product.conditionLabel ? (
-            <div className="flex gap-4">
-              <dt
-                className={
-                  branded
-                    ? "w-28 shrink-0 text-neutral-500"
-                    : "text-meta w-28 shrink-0 tracking-[0.12em] uppercase"
-                }
-              >
-                Durum
-              </dt>
-              <dd>{product.conditionLabel}</dd>
-            </div>
-          ) : null}
-          {categoryLabel ? (
-            <div className="flex gap-4">
-              <dt
-                className={
-                  branded
-                    ? "w-28 shrink-0 text-neutral-500"
-                    : "text-meta w-28 shrink-0 tracking-[0.12em] uppercase"
-                }
-              >
-                Kategori
-              </dt>
-              <dd>{categoryLabel}</dd>
-            </div>
-          ) : null}
-          <div className="flex gap-4">
-            <dt
-              className={
-                branded
-                  ? "w-28 shrink-0 text-neutral-500"
-                  : "text-meta w-28 shrink-0 tracking-[0.12em] uppercase"
-              }
-            >
-              Stok
-            </dt>
-            <dd>
-              {pdp && variant && variant.stock <= 0
-                ? `${pdp.label} stokta yok`
-                : sizeOutOfStock
-                  ? `${selectedSize} stokta yok`
-                  : isAvailable
-                    ? "Satışta"
-                    : "Satıldı"}
-            </dd>
-          </div>
-        </dl>
-
-        {product.descriptionHtml && !atelier ? (
-          <div
-            className={`mt-6 pt-6 ${
-              branded
-                ? "border-t border-black/5"
-                : "border-t border-blueprint-border"
-            }`}
-          >
-            <p className="text-[11px] tracking-[0.1em] text-neutral-500 uppercase">
-              Ürün detay
-            </p>
-            <div
-              className="rich-prose mt-3 text-[14px] leading-relaxed text-neutral-800"
-              dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
-            />
-          </div>
-        ) : product.description ? (
-          <div
-            className={`mt-6 pt-6 ${
-              branded
-                ? "border-t border-black/5"
-                : "border-t border-blueprint-border"
-            }`}
-          >
-            {!branded ? (
-              <p className="text-meta text-[10px] tracking-[0.18em] uppercase">
-                Ürün Detay
-              </p>
-            ) : (
-              <p className="text-[11px] tracking-[0.1em] text-neutral-500 uppercase">
-                Ürün Detay
-              </p>
-            )}
-            <p className="mt-3 text-[13px] leading-relaxed text-neutral-800">
-              {product.description}
-            </p>
-          </div>
-        ) : null}
+        {soft ? null : details}
 
         <TrProductPurchasePanel
           product={product}
@@ -421,7 +434,9 @@ export function TrProductDetailPanel({
           iyzicoCheckout={iyzicoCheckout}
         />
 
-        <TrBoutiquePdpInfoSections product={product} branded={branded} />
+        {soft && modelScale ? <TrBoutiqueModelMeasurements scale={modelScale} /> : null}
+
+        <TrBoutiquePdpInfoSections product={product} branded={branded} soft={soft} />
       </div>
 
       {isAvailable ? (

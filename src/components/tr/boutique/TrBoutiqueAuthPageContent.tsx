@@ -24,7 +24,7 @@ import { TrBoutiqueEditorialProductCard } from "@/components/tr/boutique/editori
 import { TrBoutiquePersonalInfo } from "@/components/tr/boutique/TrBoutiquePersonalInfo";
 import { useTrBoutiqueProductsOptional } from "@/components/tr/boutique/TrBoutiqueProductsContext";
 import { useAuth } from "@/context/AuthContext";
-import { isNaturalEditorialSkin } from "@/lib/tr/boutiqueHome";
+import { isNaturalEditorialSkin, isSoftEditorialSkin } from "@/lib/tr/boutiqueHome";
 import { resolveBoutiqueBrandLabel, resolveBoutiqueLogoUrl, resolveBoutiqueThemeAccent } from "@/lib/tr/boutiqueBrand";
 import { recordRegistrationSource } from "@/lib/tr/recordRegistrationSource";
 import {
@@ -61,7 +61,7 @@ export function TrBoutiqueAuthPageContent({
   const [authOpen, setAuthOpen] = useState(false);
   // A store with its own skin and domain is not presented as one shop of a platform, and
   // opens the sign-in / sign-up form straight away instead of behind a "Devam et" button.
-  const ownBrand = isNaturalEditorialSkin(boutique.slug);
+  const ownBrand = isNaturalEditorialSkin(boutique.slug) || isSoftEditorialSkin(boutique.slug);
   const autoOpened = useRef(false);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const [signingOut, setSigningOut] = useState(false);

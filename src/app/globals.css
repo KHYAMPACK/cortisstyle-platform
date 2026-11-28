@@ -625,6 +625,434 @@ html.intro-loading-boutique body {
     }
   }
 
+  /*
+   * "Soft" skin — white, rounded and quietly animated, for a fashion store. One set of
+   * tokens drives every surface: radius, shadow, line and easing are shared by the
+   * floating pill header, banners, cards, buttons and the product page, so the pages
+   * read as one object. The accent follows the store's `theme_accent`.
+   */
+  [data-editorial-skin="soft"] {
+    --soft-paper: #faf8f6;
+    --soft-blush: #f7eff0;
+    --soft-line: #ececec;
+    --soft-ink: #2b2a2e;
+    --soft-muted: #6b6b70;
+    --soft-accent: var(--boutique-accent, #b4637a);
+    --soft-accent-soft: color-mix(in srgb, var(--soft-accent) 10%, white);
+    --soft-sale: #c4475f;
+    --soft-radius: 20px;
+    --soft-radius-sm: 14px;
+    --soft-shadow: 0 10px 34px rgba(30, 24, 28, 0.1);
+    --soft-shadow-sm: 0 4px 16px rgba(30, 24, 28, 0.07);
+    --soft-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    --color-neutral-800: #38363b;
+    --color-neutral-900: #2b2a2e;
+    --color-neutral-950: #1f1e22;
+  }
+
+  [data-editorial-skin="soft"] .editorial-sale-badge,
+  [data-editorial-skin="soft"] .editorial-sale-text {
+    animation: none;
+  }
+
+  [data-editorial-skin="soft"] .editorial-sale-badge {
+    background-color: var(--soft-sale);
+    border-radius: 999px;
+    padding-inline: 0.55rem;
+    font-weight: 600;
+  }
+
+  [data-editorial-skin="soft"] .soft-display {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--soft-ink);
+  }
+
+  [data-editorial-skin="soft"] .soft-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--soft-accent);
+  }
+
+  [data-editorial-skin="soft"] .soft-btn,
+  [data-editorial-skin="soft"] .soft-btn-ghost,
+  [data-editorial-skin="soft"] .soft-btn-light {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.4rem;
+    border-radius: var(--soft-radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-align: center;
+    transition:
+      background-color 0.3s var(--soft-ease),
+      color 0.3s var(--soft-ease),
+      border-color 0.3s var(--soft-ease),
+      box-shadow 0.3s var(--soft-ease),
+      transform 0.3s var(--soft-ease);
+  }
+
+  [data-editorial-skin="soft"] .soft-btn {
+    background: var(--soft-ink);
+    color: #fff;
+    border: 1px solid var(--soft-ink);
+  }
+
+  [data-editorial-skin="soft"] .soft-btn:hover {
+    background: var(--soft-accent);
+    border-color: var(--soft-accent);
+    box-shadow: var(--soft-shadow-sm);
+  }
+
+  [data-editorial-skin="soft"] .soft-btn-ghost {
+    background: #fff;
+    color: var(--soft-ink);
+    border: 1px solid var(--soft-line);
+  }
+
+  [data-editorial-skin="soft"] .soft-btn-ghost:hover {
+    border-color: var(--soft-ink);
+  }
+
+  [data-editorial-skin="soft"] .soft-btn-light {
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--soft-ink);
+    border: 1px solid transparent;
+    backdrop-filter: blur(6px);
+  }
+
+  [data-editorial-skin="soft"] .soft-btn-light:hover {
+    background: #fff;
+    box-shadow: var(--soft-shadow-sm);
+  }
+
+  [data-editorial-skin="soft"] .soft-chip {
+    display: inline-flex;
+    min-height: 2.25rem;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--soft-line);
+    background: #fff;
+    font-size: 13px;
+    color: var(--soft-ink);
+    transition:
+      background-color 0.25s var(--soft-ease),
+      border-color 0.25s var(--soft-ease),
+      color 0.25s var(--soft-ease);
+  }
+
+  [data-editorial-skin="soft"] .soft-chip:hover {
+    border-color: var(--soft-ink);
+  }
+
+  [data-editorial-skin="soft"] .soft-chip[aria-pressed="true"],
+  [data-editorial-skin="soft"] .soft-chip[aria-current="true"],
+  [data-editorial-skin="soft"] .soft-chip[aria-selected="true"] {
+    background: var(--soft-ink);
+    border-color: var(--soft-ink);
+    color: #fff;
+  }
+
+  [data-editorial-skin="soft"] :focus-visible {
+    outline: 2px solid var(--soft-accent);
+    outline-offset: 2px;
+  }
+
+  /* Sections fade up as they come into view (only once the page's script is running). */
+  [data-soft-reveal-ready] .soft-reveal {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition:
+      opacity 0.7s var(--soft-ease),
+      transform 0.8s var(--soft-ease);
+  }
+
+  [data-soft-reveal-ready] .soft-reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  @keyframes soft-fade {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  [data-editorial-skin="soft"] .soft-fade-in {
+    animation: soft-fade 0.55s var(--soft-ease) both;
+  }
+
+  /* Collapsible block that grows to its content (same grid-rows trick as the header). */
+  [data-editorial-skin="soft"] .soft-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.45s var(--soft-ease);
+  }
+
+  [data-editorial-skin="soft"] .soft-collapse.is-open {
+    grid-template-rows: 1fr;
+  }
+
+  /* Announcement strip: messages drift slowly; hover pauses them. */
+  @keyframes soft-marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  [data-editorial-skin="soft"] .soft-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: soft-marquee 38s linear infinite;
+  }
+
+  [data-editorial-skin="soft"] .soft-marquee:hover .soft-marquee-track {
+    animation-play-state: paused;
+  }
+
+  /*
+   * Floating pill header. State is two data attributes and two classes on the pill:
+   * data-panel (open panel), data-last (pane rendered, kept while closing), .is-open
+   * (grow animation), .is-hidden (phones, scrolled down). CSS does the motion.
+   */
+  [data-editorial-skin="soft"] {
+    --soft-hdr-bar: 64px;
+    --soft-hdr-gap: 14px;
+    --soft-hdr-wide: 1180px;
+    --soft-hdr-narrow: 760px;
+  }
+
+  .soft-hdr-spacer {
+    height: calc(var(--soft-hdr-bar) + var(--soft-hdr-gap) * 2);
+  }
+
+  body.soft-hdr-open {
+    overflow: hidden;
+  }
+
+  .soft-hdr-dim {
+    position: fixed;
+    inset: 0;
+    z-index: 119;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(24, 20, 24, 0.38);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+
+  .soft-hdr-dim.is-on {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .soft-hdr {
+    position: fixed;
+    z-index: 120;
+    top: var(--soft-hdr-top, var(--soft-hdr-gap));
+    left: 50%;
+    width: var(--soft-hdr-wide);
+    max-width: calc(100vw - 28px);
+    transform: translate3d(-50%, 0, 0);
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: saturate(1.4) blur(14px);
+    border: 1px solid var(--soft-line);
+    border-radius: var(--soft-radius);
+    box-shadow: var(--soft-shadow);
+    transition:
+      width 0.45s var(--soft-ease),
+      transform 0.35s ease;
+  }
+
+  .soft-hdr[data-panel="search"],
+  .soft-hdr[data-panel="cart"],
+  .soft-hdr[data-panel="favorites"] {
+    width: var(--soft-hdr-narrow);
+  }
+
+  .soft-hdr.is-hidden {
+    transform: translate3d(-50%, calc(-100% - 40px), 0);
+  }
+
+  .soft-hdr__bar {
+    position: relative;
+    height: var(--soft-hdr-bar);
+  }
+
+  .soft-hdr__row {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0 10px 0 20px;
+  }
+
+  .soft-hdr__row--nav {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.2s ease 0.12s,
+      visibility 0s linear 0.12s;
+  }
+
+  .soft-hdr__row--focus {
+    justify-content: space-between;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.12s ease,
+      visibility 0s linear 0.12s;
+  }
+
+  .soft-hdr[data-panel="search"] .soft-hdr__row--nav,
+  .soft-hdr[data-panel="cart"] .soft-hdr__row--nav,
+  .soft-hdr[data-panel="favorites"] .soft-hdr__row--nav {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.12s ease,
+      visibility 0s linear 0.12s;
+  }
+
+  .soft-hdr[data-panel="search"] .soft-hdr__row--focus,
+  .soft-hdr[data-panel="cart"] .soft-hdr__row--focus,
+  .soft-hdr[data-panel="favorites"] .soft-hdr__row--focus {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.2s ease 0.12s,
+      visibility 0s linear 0.12s;
+  }
+
+  .soft-hdr__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.5s var(--soft-ease);
+  }
+
+  .soft-hdr.is-open .soft-hdr__panel {
+    grid-template-rows: 1fr;
+  }
+
+  .soft-hdr__panelClip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .soft-hdr__panelBody {
+    max-height: calc(100dvh - 120px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--soft-line);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      opacity 0.3s ease 0.12s,
+      transform 0.45s var(--soft-ease) 0.05s,
+      visibility 0s linear 0.5s;
+  }
+
+  .soft-hdr.is-open .soft-hdr__panelBody {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.3s ease 0.12s,
+      transform 0.45s var(--soft-ease) 0.05s,
+      visibility 0s;
+  }
+
+  .soft-hdr__pane {
+    display: none;
+  }
+
+  .soft-hdr[data-last="shop"] .soft-hdr__pane--shop,
+  .soft-hdr[data-last="search"] .soft-hdr__pane--search,
+  .soft-hdr[data-last="cart"] .soft-hdr__pane--cart,
+  .soft-hdr[data-last="favorites"] .soft-hdr__pane--favorites {
+    display: block;
+  }
+
+  /* Narrow panes keep their final width while the pill is still narrowing (no re-wrap). */
+  @media (min-width: 1025px) {
+    .soft-hdr__pane--search,
+    .soft-hdr__pane--cart,
+    .soft-hdr__pane--favorites {
+      width: var(--soft-hdr-narrow);
+      max-width: 100%;
+      margin: 0 auto;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    [data-editorial-skin="soft"] {
+      --soft-hdr-bar: 56px;
+      --soft-hdr-gap: 10px;
+    }
+
+    .soft-hdr {
+      width: calc(100vw - 20px);
+      border-radius: 18px;
+    }
+
+    .soft-hdr[data-panel="search"],
+    .soft-hdr[data-panel="cart"],
+    .soft-hdr[data-panel="favorites"] {
+      width: calc(100vw - 20px);
+    }
+
+    .soft-hdr__row {
+      padding: 0 6px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .soft-hdr,
+    .soft-hdr__panel,
+    .soft-hdr__panelBody,
+    .soft-hdr__row,
+    .soft-hdr-dim,
+    [data-editorial-skin="soft"] .soft-btn,
+    [data-editorial-skin="soft"] .soft-btn-ghost,
+    [data-editorial-skin="soft"] .soft-chip {
+      transition: none;
+    }
+
+    [data-editorial-skin="soft"] .soft-marquee-track,
+    [data-editorial-skin="soft"] .soft-fade-in {
+      animation: none;
+    }
+
+    [data-soft-reveal-ready] .soft-reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+
   /* Boutique route skeletons */
   @keyframes tr-skeleton-shimmer {
     0% {
@@ -828,5 +1256,97 @@ html[data-atelier-twin-immersive] [data-atelier-chrome].fixed {
 }
 
 .tr-rich-content strong {
+  font-weight: 600;
+}
+
+/* Soft skin consistency layer — unlayered on purpose, so it wins over Tailwind utilities. */
+/*
+ * Consistency layer. The shell also puts `data-editorial-skin="soft"` on <html>, so
+ * this reaches the shared screens and the pop-ups drawn outside the store's wrapper
+ * (sheets, dialogs, cookie bar, buy bar) without forking their markup:
+ * - controls with no rounding of their own get the soft corner (actions are 14px
+ *   rounded rectangles; chips, toggles and icon buttons stay pills / circles);
+ * - the platform's tracked-uppercase labels read in normal case (`.soft-caps` keeps
+ *   the few intentional small-caps labels);
+ * - the platform's own colours (ice-floor, jet-black, blueprint) become the skin's.
+ */
+[data-editorial-skin="soft"] :is(button, select, textarea, input:not([type="checkbox"]):not([type="radio"])):not([class*="rounded"]),
+[data-editorial-skin="soft"] :is(a, label).inline-flex[class*="border"]:not([class*="rounded"]),
+[data-editorial-skin="soft"] :is(a, label).flex[class*="py-3"]:not([class*="rounded"]) {
+  border-radius: var(--soft-radius-sm);
+}
+
+[data-editorial-skin="soft"] [role="dialog"]:not([class*="rounded"]),
+[data-editorial-skin="soft"] [aria-modal="true"]:not([class*="rounded"]) {
+  border-radius: var(--soft-radius);
+}
+
+@media (max-width: 639px) {
+  /* Bottom sheets on phones: round only the top. */
+  [data-editorial-skin="soft"] [role="dialog"].w-full:not([class*="rounded"]) {
+    border-radius: var(--soft-radius) var(--soft-radius) 0 0;
+  }
+}
+
+[data-editorial-skin="soft"] .uppercase:not(.soft-caps) {
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+
+[data-editorial-skin="soft"] :is(button, a).uppercase:not(.soft-caps) {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+[data-editorial-skin="soft"] .soft-caps {
+  text-transform: uppercase;
+}
+
+[data-editorial-skin="soft"] .bg-ice-floor,
+[data-editorial-skin="soft"] .bg-ice-floor\/95 {
+  background-color: #fff;
+}
+
+[data-editorial-skin="soft"] .bg-blueprint-surface {
+  background-color: var(--soft-paper);
+}
+
+[data-editorial-skin="soft"] .text-jet-black {
+  color: var(--soft-ink);
+}
+
+[data-editorial-skin="soft"] .border-jet-black {
+  border-color: var(--soft-ink);
+}
+
+[data-editorial-skin="soft"] :is(.border-blueprint-border, .border-black\/5, .border-black\/10) {
+  border-color: var(--soft-line);
+}
+
+[data-editorial-skin="soft"] .bg-jet-black {
+  background-color: var(--soft-ink);
+}
+
+[data-editorial-skin="soft"] .shadow-xl,
+[data-editorial-skin="soft"] .shadow-lg {
+  box-shadow: var(--soft-shadow);
+}
+
+
+/* No typewriter font in the soft skin (platform notices use font-mono). */
+[data-editorial-skin="soft"] .font-mono {
+  font-family: var(--font-sans);
+}
+
+/* Boxed cards on shared pages (account, cart, checkout) get the soft corner. */
+[data-editorial-skin="soft"] main :is(div, section, aside, form, ul, label).border:not([class*="rounded"]) {
+  border-radius: var(--soft-radius-sm);
+}
+
+/* The platform's button classes set their own capitals and tracking. */
+[data-editorial-skin="soft"] :is(.btn-primary, .btn-secondary, .btn-ghost) {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: 13px;
   font-weight: 600;
 }

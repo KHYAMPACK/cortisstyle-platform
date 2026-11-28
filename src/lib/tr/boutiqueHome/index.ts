@@ -1,6 +1,7 @@
 export {
   isAtelierEditorialSkin,
   isNaturalEditorialSkin,
+  isSoftEditorialSkin,
   resolveEditorialSkin,
   type TrEditorialSkinId,
 } from "@/lib/tr/boutiqueHome/editorialSkin";

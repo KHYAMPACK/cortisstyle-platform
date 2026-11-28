@@ -1,7 +1,12 @@
 import { TrBoutiqueEditorialCatalog } from "@/components/tr/boutique/editorial/TrBoutiqueEditorialCatalog";
 import { TrBoutiqueEditorialSections } from "@/components/tr/boutique/editorial/TrBoutiqueEditorialSections";
 import { TrBoutiqueNaturalHome } from "@/components/tr/boutique/natural/TrBoutiqueNaturalHome";
-import { isAtelierEditorialSkin, isNaturalEditorialSkin } from "@/lib/tr/boutiqueHome";
+import { TrBoutiqueSoftHome } from "@/components/tr/boutique/soft/TrBoutiqueSoftHome";
+import {
+  isAtelierEditorialSkin,
+  isNaturalEditorialSkin,
+  isSoftEditorialSkin,
+} from "@/lib/tr/boutiqueHome";
 import type { TrBoutiquePublic, TrProduct } from "@/types/tr-marketplace";
 
 interface TrBoutiqueEditorialHomeProps {
@@ -17,6 +22,10 @@ export function TrBoutiqueEditorialHome({
 
   if (isNaturalEditorialSkin(boutique.slug)) {
     return <TrBoutiqueNaturalHome boutique={boutique} products={products} />;
+  }
+
+  if (isSoftEditorialSkin(boutique.slug)) {
+    return <TrBoutiqueSoftHome boutique={boutique} products={products} />;
   }
 
   return (

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Trash2 } from "lucide-react";
+import { Check, ShieldCheck, ShoppingBag, Trash2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
@@ -21,6 +21,7 @@ import { trPanelEase } from "@/components/tr/panel/TrPanelMotion";
 import { isTrDemoIconSrc } from "@/lib/tr/demoIcons";
 import { saveBoutiqueCheckoutSelection } from "@/lib/tr/checkoutSelection";
 import { resolveBoutiqueBrandLabel } from "@/lib/tr/boutiqueBrand";
+import { isSoftEditorialSkin } from "@/lib/tr/boutiqueHome";
 import { useTrBoutiqueCartRevalidate } from "@/lib/tr/useTrBoutiqueCartRevalidate";
 import { isCatalogCutoutImage } from "@/lib/tr/productImages";
 import {
@@ -335,6 +336,179 @@ export function TrBoutiqueCartPageContent({
   };
 
   const brandTitle = resolveBoutiqueBrandLabel(boutique.slug, boutique.name);
+
+  if (isSoftEditorialSkin(boutique.slug)) {
+    const checkoutHref = trBoutiqueCheckoutPath(boutique.slug);
+    const saveSelection = () =>
+      saveBoutiqueCheckoutSelection(
+        boutique.slug,
+        selectedItems.map((item) => cartLineKey(item)),
+      );
+    const total = hasShippingFee ? selectedTotal + shippingFeeKurus : selectedTotal;
+    const shippingLabel =
+      shippingConfig.feeKurus <= 0
+        ? "Ücretsiz"
+        : selectedCount === 0
+          ? "—"
+          : shippingFeeKurus > 0
+            ? formatTryFromKurus(shippingFeeKurus)
+            : "Ücretsiz";
+    const checkoutButton = (className: string) =>
+      selectedCount > 0 ? (
+        <TrSoftNavLink href={checkoutHref} onNavigate={saveSelection} className={`soft-btn ${className}`}>
+          Ödemeye geç ({selectedCount})
+        </TrSoftNavLink>
+      ) : (
+        <button type="button" disabled className={`soft-btn cursor-not-allowed opacity-40 ${className}`}>
+          Ürün seçin
+        </button>
+      );
+
+    return (
+      <div className="mx-auto w-full max-w-[1180px] px-5 pt-4 pb-28 md:px-8 lg:pb-16">
+        <div className="flex items-end justify-between gap-3">
+          <h1 className="soft-display text-[2.2rem] leading-tight md:text-[2.8rem]">Sepetim</h1>
+          {count > 0 ? (
+            <p className="pb-1.5 text-[13px] text-[color:var(--soft-muted)]">
+              {selectedCount < count ? `${selectedCount}/${count} ürün seçili` : `${count} ürün`}
+            </p>
+          ) : null}
+        </div>
+
+        {count === 0 ? (
+          <div className="mt-6 rounded-[var(--soft-radius)] bg-[color:var(--soft-paper)] px-6 py-16 text-center">
+            <ShoppingBag className="mx-auto h-9 w-9 text-[color:var(--soft-muted)]" strokeWidth={1.4} />
+            <p className="soft-display mt-4 text-[1.6rem]">Sepetiniz boş</p>
+            <p className="mt-1 text-[14px] text-[color:var(--soft-muted)]">Beğendiğiniz ürünleri burada toplayın.</p>
+            <TrSoftNavLink href={trBoutiqueProductsPath(boutique.slug)} className="soft-btn mt-6">
+              Alışverişe başla
+            </TrSoftNavLink>
+          </div>
+        ) : (
+          <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
+            <div>
+              <TrSandboxBanner className="mb-4" demo={demoCart} iyzicoCheckout={iyzicoCheckout} />
+              <ul className="divide-y divide-[color:var(--soft-line)] rounded-[var(--soft-radius)] border border-[color:var(--soft-line)] bg-white">
+                {items.map((item) => {
+                  const lineKey = cartLineKey(item);
+                  const selected = selectedIds.has(lineKey);
+                  const href = trBoutiqueProductPath(boutique.slug, item.productId);
+                  return (
+                    <li
+                      key={lineKey}
+                      className={`soft-fade-in flex gap-3 p-4 transition-opacity duration-300 sm:gap-4 sm:p-5 ${
+                        selected ? "" : "opacity-55"
+                      }`}
+                    >
+                      <div className="flex shrink-0 items-start pt-1">
+                        <button
+                          type="button"
+                          role="checkbox"
+                          aria-checked={selected}
+                          aria-label={`${item.title} seç`}
+                          onClick={() => toggleItem(lineKey, !selected)}
+                          className={`flex h-6 w-6 items-center justify-center rounded-full border transition-colors ${
+                            selected
+                              ? "border-[color:var(--soft-accent)] bg-[color:var(--soft-accent)] text-white"
+                              : "border-[color:var(--soft-line)] bg-white text-transparent"
+                          }`}
+                        >
+                          <Check className="h-3.5 w-3.5" strokeWidth={2.4} />
+                        </button>
+                      </div>
+                      <TrSoftNavLink
+                        href={href}
+                        className="relative h-32 w-24 shrink-0 overflow-hidden rounded-xl bg-[color:var(--soft-paper)] sm:h-36 sm:w-28"
+                      >
+                        {item.image ? (
+                          <Image src={item.image} alt="" fill unoptimized sizes="112px" className="object-cover" />
+                        ) : null}
+                      </TrSoftNavLink>
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <TrSoftNavLink href={href} className="line-clamp-2 text-[15px] leading-snug hover:underline">
+                          {item.title}
+                        </TrSoftNavLink>
+                        <p className="mt-1 text-[13px] text-[color:var(--soft-muted)]">
+                          {item.variantLabel ?? (item.size ? `Beden: ${item.size}` : "Tek beden")}
+                        </p>
+                        <p className="mt-1 text-[13px] text-[color:var(--soft-muted)]">Adet: 1</p>
+                        <div className="mt-auto flex items-end justify-between gap-3 pt-3">
+                          <button
+                            type="button"
+                            onClick={() => removeItem(item.productId, item.size, item.variantId)}
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-full text-[13px] text-[color:var(--soft-muted)] transition-colors hover:text-[color:var(--soft-ink)]"
+                          >
+                            <Trash2 className="h-4 w-4" strokeWidth={1.6} aria-hidden />
+                            Kaldır
+                          </button>
+                          <p className="text-[16px] font-semibold">{formatTryFromKurus(item.priceKurus)}</p>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            <aside
+              aria-label="Sipariş özeti"
+              className="rounded-[var(--soft-radius)] bg-[color:var(--soft-paper)] p-5 lg:sticky lg:top-[96px] lg:p-6"
+            >
+              <p className="text-[16px] font-semibold">Sipariş özeti</p>
+              <dl className="mt-4 space-y-2.5 text-[14px]">
+                <div className="flex justify-between">
+                  <dt className="text-[color:var(--soft-muted)]">Ara toplam</dt>
+                  <dd>{formatTryFromKurus(selectedTotal)}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-[color:var(--soft-muted)]">Kargo</dt>
+                  <dd>{shippingLabel}</dd>
+                </div>
+              </dl>
+              {shippingProgress ? (
+                <div className="mt-4">
+                  <TrFreeShippingNudge progress={shippingProgress} shopHref={shippingShopHref} />
+                </div>
+              ) : null}
+              <div className="mt-4 flex items-baseline justify-between border-t border-[color:var(--soft-line)] pt-4">
+                <span className="text-[15px] font-semibold">Toplam</span>
+                <span className="text-[20px] font-semibold">{formatTryFromKurus(total)}</span>
+              </div>
+              {checkoutButton("mt-5 hidden h-12 w-full lg:inline-flex")}
+              <p className="mt-4 flex items-center justify-center gap-2 text-[12px] text-[color:var(--soft-muted)]">
+                <ShieldCheck className="h-4 w-4" strokeWidth={1.6} />
+                Güvenli ödeme · 14 gün içinde iade
+              </p>
+              <TrSoftNavLink
+                href={trBoutiqueProductsPath(boutique.slug)}
+                className="mt-3 block text-center text-[13px] font-medium underline-offset-2 hover:underline"
+              >
+                Alışverişe devam et
+              </TrSoftNavLink>
+            </aside>
+          </div>
+        )}
+
+        <div className="mt-14">{recommendations}</div>
+
+        {count > 0 ? (
+          <div
+            ref={stickyBottomRef}
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-[color:var(--soft-line)] bg-white/95 px-4 pt-3 backdrop-blur-md lg:hidden"
+            style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+          >
+            <div className="flex items-center gap-4">
+              <div className="min-w-0">
+                <p className="text-[12px] text-[color:var(--soft-muted)]">Toplam</p>
+                <p className="text-[17px] font-semibold">{formatTryFromKurus(total)}</p>
+              </div>
+              {checkoutButton("h-12 flex-1")}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
 
   if (count === 0) {
     return (

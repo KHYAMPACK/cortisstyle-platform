@@ -6,11 +6,14 @@ const DEFAULT_BOUTIQUE_BG = "#FFFBFC";
 /** Known accents when DB row is not loaded (auth pages, emails). */
 const THEME_ACCENT_OVERRIDES: Partial<Record<string, string>> = {
   lilabutik: "#9B7EBD",
+  // Dusty rose of the soft skin; a theme_accent set in Ayarlar still wins.
+  jackyboutique: "#B4637A",
 };
 
 /** Known storefront logo overrides (e.g. after recreating assets before DB re-seed). */
 const LOGO_OVERRIDES: Partial<Record<string, string>> = {
   lilabutik: "/tr/boutiques/lilabutik/logo.png?v=4",
+  jackyboutique: "/tr/boutiques/jackyboutique/logo.png?v=1",
 };
 
 /** Light / white marks for dark or accent campaign backgrounds. */
@@ -23,6 +26,8 @@ const FAVICON_OVERRIDES: Partial<Record<string, string>> = {
   lilabutik: "/tr/boutiques/lilabutik/favicon.png?v=2",
   // The dandelion bloom of the logo on its own (the wordmark is unreadable at tab size).
   tohumluktan: "/tr/boutiques/tohumluktan/favicon.png?v=1",
+  // The "J" monogram (the full wordmark is unreadable at tab size).
+  jackyboutique: "/tr/boutiques/jackyboutique/icon.png?v=1",
 };
 
 const INTRO_BRAND_LABELS: Partial<Record<string, string>> = {
@@ -103,9 +108,15 @@ export function resolveBoutiqueDocumentDescription(
   return `${brand} — online alışveriş. Ürünleri inceleyin, güvenle sipariş verin.`;
 }
 
-/** Boutiques with logo or accent get the branded shell. */
+/** Boutiques with logo or accent (in the database or in the code overrides) get the branded shell. */
 export function hasBoutiqueBrand(boutique: TrBoutiquePublic): boolean {
-  return Boolean(boutique.logoUrl?.trim() || boutique.themeAccent?.trim());
+  const slug = boutique.slug.trim().toLowerCase();
+  return Boolean(
+    boutique.logoUrl?.trim() ||
+      boutique.themeAccent?.trim() ||
+      LOGO_OVERRIDES[slug] ||
+      THEME_ACCENT_OVERRIDES[slug],
+  );
 }
 
 export function resolveBoutiqueThemeAccent(boutique: TrBoutiquePublic): string {

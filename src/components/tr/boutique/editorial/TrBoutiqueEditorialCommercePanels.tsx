@@ -23,6 +23,7 @@ import {
   trBoutiqueProductPath,
 } from "@/lib/tr/paths";
 import { DEMO_SHOPPER_SHIPPED_ORDER_ID } from "@/lib/tr/commerce/demoShopperOrders";
+import { isSoftEditorialSkin } from "@/lib/tr/boutiqueHome";
 import { cartLineKey, cartTotalKurus } from "@/types/tr-cart";
 import { formatTryFromKurus } from "@/types/tr-marketplace";
 
@@ -36,6 +37,8 @@ function PanelShell({
   onClose: () => void;
 }) {
   const titleId = useId();
+  const { boutiqueSlug } = useTrBoutiqueCommerceScope();
+  const soft = isSoftEditorialSkin(boutiqueSlug);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -49,6 +52,50 @@ function PanelShell({
       document.body.style.overflow = prev;
     };
   }, [onClose]);
+
+  if (soft) {
+    // Soft skin: a floating rounded panel that slides in, matching the pill header.
+    return (
+      <div className="fixed inset-0 z-[125]">
+        <motion.button
+          type="button"
+          tabIndex={-1}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3 }}
+          className="absolute inset-0 bg-[rgba(24,20,24,0.38)]"
+          aria-label="Kapat"
+          onClick={onClose}
+        />
+        <motion.aside
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          initial={{ x: "calc(100% + 24px)", opacity: 0.6 }}
+          animate={{ x: 0, opacity: 1 }}
+          exit={{ x: "calc(100% + 24px)", opacity: 0.6 }}
+          transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
+          className="absolute top-2.5 right-2.5 bottom-2.5 flex w-[calc(100%-1.25rem)] max-w-md flex-col overflow-hidden rounded-[var(--soft-radius)] bg-white shadow-[var(--soft-shadow)]"
+        >
+          <div className="flex h-16 items-center justify-between border-b border-[color:var(--soft-line)] pr-2.5 pl-5">
+            <h2 id={titleId} className="text-[15px] font-semibold text-[color:var(--soft-ink)]">
+              {title}
+            </h2>
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-[#f4f2f1]"
+              aria-label="Kapat"
+            >
+              <X className="h-5 w-5" strokeWidth={1.7} />
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-5">{children}</div>
+        </motion.aside>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-[80]">
@@ -94,9 +141,6 @@ function CartPanel() {
 
   return (
     <PanelShell title={`${boutiqueName} Sepet`} onClose={closePanel}>
-      <p className="mb-4 text-[11px] tracking-[0.08em] text-neutral-500 uppercase">
-        Bu butiğe özel sepet · marketplace sepetinden ayrı
-      </p>
 
       {cart.items.length === 0 ? (
         <p className="text-[13px] text-neutral-600">Sepetiniz boş.</p>
@@ -250,10 +294,10 @@ function FavoritesPanel() {
   };
 
   return (
-    <PanelShell title={`${boutiqueName} Favoriler`} onClose={closePanel}>
-      <p className="mb-4 text-[11px] tracking-[0.08em] text-neutral-500 uppercase">
-        Bu butiğe özel favoriler · marketplace favorilerinden ayrı
-      </p>
+    <PanelShell
+      title={isSoftEditorialSkin(boutiqueSlug) ? "Favorilerim" : `${boutiqueName} Favoriler`}
+      onClose={closePanel}
+    >
 
       {favorites.items.length === 0 ? (
         <p className="text-[13px] text-neutral-600">Henüz favori ürün yok.</p>
@@ -492,12 +536,14 @@ function HelpPanel() {
 }
 
 export function TrBoutiqueEditorialCommercePanels() {
-  const { activePanel } = useTrBoutiqueCommerceScope();
+  const { activePanel, boutiqueSlug } = useTrBoutiqueCommerceScope();
+  // The soft skin opens its cart and favorites inside the floating header instead.
+  const inHeader = isSoftEditorialSkin(boutiqueSlug);
 
   return (
     <AnimatePresence>
-      {activePanel === "cart" ? <CartPanel key="cart" /> : null}
-      {activePanel === "favorites" ? <FavoritesPanel key="favorites" /> : null}
+      {activePanel === "cart" && !inHeader ? <CartPanel key="cart" /> : null}
+      {activePanel === "favorites" && !inHeader ? <FavoritesPanel key="favorites" /> : null}
       {activePanel === "tracking" ? <TrackingPanel key="tracking" /> : null}
       {activePanel === "report" ? <ReportPanel key="report" /> : null}
       {activePanel === "help" ? <HelpPanel key="help" /> : null}

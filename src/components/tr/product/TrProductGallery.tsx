@@ -16,6 +16,11 @@ import type { TrProduct } from "@/types/tr-marketplace";
 
 interface TrProductGalleryProps {
   product: Pick<TrProduct, "title" | "images">;
+  /**
+   * "grid" (soft skin): on large screens every photo is shown in a two-column grid,
+   * each opening the lightbox; smaller screens keep the carousel.
+   */
+  layout?: "carousel" | "grid";
 }
 
 /**
@@ -23,7 +28,7 @@ interface TrProductGalleryProps {
  * Desktop: thumbs sit outside to the left of the canvas; hover magnifies, click expands.
  * Mobile: tap the photo (or zoom control) to expand; arrows to switch.
  */
-export function TrProductGallery({ product }: TrProductGalleryProps) {
+export function TrProductGallery({ product, layout = "carousel" }: TrProductGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const fineHover = useFinePointerHover();
@@ -102,8 +107,43 @@ export function TrProductGallery({ product }: TrProductGalleryProps) {
     </div>
   ) : null;
 
+  const grid =
+    layout === "grid" && multi ? (
+      <div className="hidden grid-cols-2 gap-2.5 lg:grid">
+        {product.images.map((image, index) => (
+          <button
+            key={`${image}-${index}`}
+            type="button"
+            onClick={() => {
+              setActiveIndex(index);
+              setLightboxOpen(true);
+            }}
+            aria-label={`Görsel ${index + 1}, büyüt`}
+            className="group relative aspect-[3/4] cursor-zoom-in overflow-hidden rounded-[18px] bg-[#faf8f6]"
+          >
+            <Image
+              src={image}
+              alt={index === 0 ? product.title : `${product.title} — görsel ${index + 1}`}
+              fill
+              priority={index < 2}
+              sizes="30vw"
+              className={`${
+                isCatalogCutoutImage(image) ? "object-contain p-6" : "object-cover"
+              } transition-transform duration-[900ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.03]`}
+            />
+          </button>
+        ))}
+      </div>
+    ) : null;
+
   return (
-    <div className="flex flex-col gap-3 md:flex-row md:items-start md:gap-4">
+    <>
+    {grid}
+    <div
+      className={`flex flex-col gap-3 md:flex-row md:items-start md:gap-4 ${grid ? "lg:hidden" : ""} ${
+        layout === "grid" ? "[&>div.relative]:rounded-[18px]" : ""
+      }`}
+    >
       {thumbs}
 
       <div
@@ -177,15 +217,16 @@ export function TrProductGallery({ product }: TrProductGalleryProps) {
           </>
         ) : null}
       </div>
-
-      <TrProductGalleryLightbox
-        open={lightboxOpen}
-        images={product.images}
-        index={safeIndex}
-        title={product.title}
-        onIndexChange={setActiveIndex}
-        onClose={() => setLightboxOpen(false)}
-      />
     </div>
+
+    <TrProductGalleryLightbox
+      open={lightboxOpen}
+      images={product.images}
+      index={safeIndex}
+      title={product.title}
+      onIndexChange={setActiveIndex}
+      onClose={() => setLightboxOpen(false)}
+    />
+    </>
   );
 }

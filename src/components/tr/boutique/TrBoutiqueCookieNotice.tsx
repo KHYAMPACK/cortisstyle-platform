@@ -20,9 +20,12 @@ const UNKNOWN = Symbol("unknown");
 export function TrBoutiqueCookieNotice({
   privacyHref,
   usesTracking = false,
+  floating = false,
 }: {
   privacyHref: string;
   usesTracking?: boolean;
+  /** A small card in the corner instead of a full-width bar (soft skin). */
+  floating?: boolean;
 }) {
   const stored = useSyncExternalStore<string | null | typeof UNKNOWN>(
     subscribeCookieConsent,
@@ -31,6 +34,40 @@ export function TrBoutiqueCookieNotice({
   );
 
   if (stored === UNKNOWN || !consentNoticeVisible(stored, usesTracking)) return null;
+
+  if (floating) {
+    return (
+      <div
+        role="region"
+        aria-label="Çerez bildirimi"
+        className="soft-fade-in fixed bottom-3 left-3 z-[70] w-[calc(100vw-1.5rem)] max-w-sm rounded-[var(--soft-radius)] border border-[color:var(--soft-line)] bg-white/97 p-4 shadow-[var(--soft-shadow)] backdrop-blur-md sm:bottom-5 sm:left-5"
+        style={{ marginBottom: "env(safe-area-inset-bottom)" }}
+      >
+        <p className="text-[13px] leading-relaxed text-[color:var(--soft-muted)]">
+          {usesTracking
+            ? "Zorunlu çerezlerin yanı sıra, onayınızla analiz ve reklam çerezleri kullanıyoruz. "
+            : "Bu sitede yalnızca zorunlu çerezler kullanılır. "}
+          <Link href={privacyHref} className="text-[color:var(--soft-ink)] underline underline-offset-2">
+            Çerez politikası
+          </Link>
+        </p>
+        <div className="mt-3 flex gap-2">
+          {usesTracking ? (
+            <button type="button" onClick={() => writeCookieConsent("essential")} className="soft-btn-ghost flex-1">
+              Yalnızca zorunlu
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => writeCookieConsent(usesTracking ? "all" : "essential")}
+            className="soft-btn flex-1"
+          >
+            {usesTracking ? "Tümünü kabul et" : "Anladım"}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

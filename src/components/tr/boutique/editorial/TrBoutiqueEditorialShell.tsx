@@ -15,6 +15,8 @@ import { TrBoutiqueEditorialHeader } from "@/components/tr/boutique/editorial/Tr
 import { TrBoutiqueEditorialHelpFab } from "@/components/tr/boutique/editorial/TrBoutiqueEditorialHelpFab";
 import { TrBoutiqueNaturalFooter } from "@/components/tr/boutique/natural/TrBoutiqueNaturalFooter";
 import { TrBoutiqueNaturalHeader } from "@/components/tr/boutique/natural/TrBoutiqueNaturalHeader";
+import { TrBoutiqueSoftFooter } from "@/components/tr/boutique/soft/TrBoutiqueSoftFooter";
+import { TrBoutiqueSoftHeader } from "@/components/tr/boutique/soft/TrBoutiqueSoftHeader";
 import {
   TrBoutiqueNavPendingProvider,
   TrBoutiquePendingMain,
@@ -63,6 +65,19 @@ function EditorialShell({
   const categories = useStorefrontTaxonomy().forProducts(products);
   const accent = resolveBoutiqueThemeAccent(boutique);
   const skin = resolveEditorialSkin(boutique.slug);
+
+  // The soft skin styles pop-ups too (sheets, dialogs, cookie bar render outside this
+  // wrapper), so its attribute also goes on <html>. Other skins keep their scope.
+  useEffect(() => {
+    if (skin !== "soft") return;
+    const root = document.documentElement;
+    root.setAttribute("data-editorial-skin", skin);
+    root.style.setProperty("--boutique-accent", accent);
+    return () => {
+      root.removeAttribute("data-editorial-skin");
+      root.style.removeProperty("--boutique-accent");
+    };
+  }, [skin, accent]);
 
   // Portaled sheets (size gate, etc.) render outside the shell — sync brand vars on <html>.
   useEffect(() => {
@@ -115,7 +130,9 @@ function EditorialShell({
                     ? accent
                     : skin === "natural"
                       ? "#A64B2A"
-                      : "#C41E3A",
+                      : skin === "soft"
+                        ? "#C4475F"
+                        : "#C41E3A",
                 "--brand-primary": accent,
                 "--brand-primary-hover": `color-mix(in srgb, ${accent} 82%, black)`,
                 "--brand-primary-muted": `color-mix(in srgb, ${accent} 12%, transparent)`,
@@ -125,6 +142,8 @@ function EditorialShell({
             <TrBoutiqueNavPendingProvider>
               {skin === "natural" ? (
                 <TrBoutiqueNaturalHeader boutique={boutique} />
+              ) : skin === "soft" ? (
+                <TrBoutiqueSoftHeader boutique={boutique} />
               ) : (
                 <TrBoutiqueEditorialHeader boutique={boutique} />
               )}
@@ -134,15 +153,18 @@ function EditorialShell({
             </TrBoutiqueNavPendingProvider>
             {skin === "natural" ? (
               <TrBoutiqueNaturalFooter boutique={boutique} />
+            ) : skin === "soft" ? (
+              <TrBoutiqueSoftFooter boutique={boutique} />
             ) : (
               <TrBoutiqueEditorialFooter boutique={boutique} />
             )}
             <TrBoutiqueEditorialHelpFab />
             <TrBoutiqueEditorialCommercePanels />
-            <TrAddedToCartSheet />
+            {skin === "soft" ? null : <TrAddedToCartSheet />}
             <TrBoutiqueCookieNotice
               privacyHref={trBoutiqueLegalPath(boutique.slug, "cerez")}
               usesTracking={hasTracking(boutique.tracking)}
+              floating={skin === "soft"}
             />
             <TrBoutiqueTracker tracking={boutique.tracking} />
           </div>

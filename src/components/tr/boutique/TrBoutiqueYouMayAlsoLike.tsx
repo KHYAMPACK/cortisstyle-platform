@@ -1,7 +1,12 @@
 "use client";
 
 import { TrBoutiqueEditorialProductCard } from "@/components/tr/boutique/editorial/TrBoutiqueEditorialProductCard";
-import { isAtelierEditorialSkin, isNaturalEditorialSkin } from "@/lib/tr/boutiqueHome";
+import { TrSoftProductCard } from "@/components/tr/boutique/soft/TrSoftProductCard";
+import {
+  isAtelierEditorialSkin,
+  isNaturalEditorialSkin,
+  isSoftEditorialSkin,
+} from "@/lib/tr/boutiqueHome";
 import type {
   TrBoutiquePublic,
   TrProductWithBoutique,
@@ -30,6 +35,25 @@ export function TrBoutiqueYouMayAlsoLike({
 
   const atelier = isAtelierEditorialSkin(boutique.slug);
   const natural = isNaturalEditorialSkin(boutique.slug);
+
+  if (isSoftEditorialSkin(boutique.slug)) {
+    return (
+      <section aria-label={title} className={`pt-4 ${className}`}>
+        <p className="soft-display mb-6 text-[1.8rem] leading-tight md:text-[2.2rem]">{title}</p>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-7 md:grid-cols-4 md:gap-x-5">
+          {products.map((product, index) => (
+            <TrSoftProductCard
+              key={product.id}
+              product={product}
+              boutiqueSlug={boutique.slug}
+              boutiqueName={boutique.name}
+              priority={index < 4}
+            />
+          ))}
+        </div>
+      </section>
+    );
+  }
 
   if (natural) {
     return (
