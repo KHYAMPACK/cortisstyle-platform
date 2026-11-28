@@ -2,7 +2,9 @@ export type EmailAuthRoute =
   | "signup"
   | "verify_signup"
   | "complete_signup"
-  | "login";
+  | "login"
+  /** The account signs in with Google / Apple only — there is no password. */
+  | "oauth";
 
 /** Where the shopper first registered on a TR boutique (immutable attribution). */
 export type EmailAccountOrigin = {
@@ -17,6 +19,8 @@ export interface EmailAuthStatus {
    * whose slug differs from the primary registration boutique.
    */
   accountOrigin?: EmailAccountOrigin | null;
+  /** With route "oauth": the provider the account signs in with. */
+  oauthProvider?: "google" | "apple";
 }
 
 export type ResolveEmailAuthOptions = {

@@ -33,6 +33,7 @@ export async function resolveEmailAuthStatus(
   const body = (await response.json().catch(() => ({}))) as {
     route?: EmailAuthRoute;
     accountOrigin?: EmailAccountOrigin | null;
+    oauthProvider?: EmailAuthStatus["oauthProvider"];
     error?: string;
     fallback?: boolean;
   };
@@ -41,6 +42,7 @@ export async function resolveEmailAuthStatus(
     return {
       route: body.route,
       ...(body.accountOrigin ? { accountOrigin: body.accountOrigin } : {}),
+      ...(body.oauthProvider ? { oauthProvider: body.oauthProvider } : {}),
     };
   }
 

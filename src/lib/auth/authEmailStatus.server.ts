@@ -6,6 +6,7 @@ import {
   type ResolveEmailAuthOptions,
 } from "@/lib/authTypes";
 import { getTrCustomerAccountOrigin } from "@/lib/tr/customerProfiles";
+import { hasEmailIdentity, linkedOAuthProviders } from "@/lib/auth/oauth";
 
 async function findAuthUserByEmail(email: string): Promise<User | null> {
   const admin = getServiceSupabase();
@@ -91,6 +92,12 @@ export async function resolveEmailAuthStatusServer(
 
   if (!emailConfirmed) {
     return { route: "verify_signup" };
+  }
+
+  // Created with Google / Apple and never given a password: send them back there.
+  const oauthProviders = linkedOAuthProviders(authUser);
+  if (!passwordSet && oauthProviders.length > 0 && !hasEmailIdentity(authUser)) {
+    return { route: "oauth", oauthProvider: oauthProviders[0] };
   }
 
   const { data: profile } = await admin

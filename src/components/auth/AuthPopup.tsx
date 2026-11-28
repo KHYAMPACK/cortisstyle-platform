@@ -23,6 +23,7 @@ import {
   type SignupDiscoverySourceId,
 } from "@/lib/auth/signupDiscoverySources";
 import type { EmailAccountOrigin } from "@/lib/authTypes";
+import type { OAuthProviderId } from "@/lib/auth/oauth";
 
 const spring = { type: "spring" as const, stiffness: 100, damping: 20 };
 
@@ -105,6 +106,77 @@ function ResetAnchor({
   );
 }
 
+function GoogleMark() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 48 48" className="h-[18px] w-[18px] shrink-0">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+    </svg>
+  );
+}
+
+function AppleMark() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 384 512" className="h-[18px] w-[18px] shrink-0" fill="currentColor">
+      <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
+    </svg>
+  );
+}
+
+/** "Continue with Google / Apple" buttons, then an "or" divider before the e-mail form. */
+function SocialSignInButtons({
+  providers,
+  disabled,
+  isTr,
+  onSelect,
+}: {
+  providers: OAuthProviderId[];
+  disabled: boolean;
+  isTr: boolean;
+  onSelect: (provider: OAuthProviderId) => void;
+}) {
+  if (!providers.length) return null;
+  return (
+    <div className="flex w-full flex-col gap-3">
+      {providers.map((provider) => {
+        const isApple = provider === "apple";
+        const label = isApple
+          ? isTr
+            ? "Apple ile devam et"
+            : "Continue with Apple"
+          : isTr
+            ? "Google ile devam et"
+            : "Continue with Google";
+        return (
+          <button
+            key={provider}
+            type="button"
+            onClick={() => onSelect(provider)}
+            disabled={disabled}
+            className={
+              isApple
+                ? "flex w-full items-center justify-center gap-3 border border-black bg-black px-5 py-3.5 text-[14px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+                : "flex w-full items-center justify-center gap-3 border border-neutral-300 bg-white px-5 py-3.5 text-[14px] font-medium text-neutral-800 transition-colors hover:bg-neutral-50 disabled:opacity-60"
+            }
+          >
+            {isApple ? <AppleMark /> : <GoogleMark />}
+            {label}
+          </button>
+        );
+      })}
+      <div className="my-2 flex items-center gap-3" aria-hidden="true">
+        <span className="h-px flex-1 bg-neutral-200" />
+        <span className="font-mono text-[10px] tracking-[0.28em] text-neutral-400 uppercase">
+          {isTr ? "veya" : "or"}
+        </span>
+        <span className="h-px flex-1 bg-neutral-200" />
+      </div>
+    </div>
+  );
+}
+
 function AuthInlineError({
   message,
   id = "auth-form-error",
@@ -140,6 +212,8 @@ export function AuthPopup({
     resolveEmailAuthRoute,
     resendSignUpOtp,
     signInWithPassword,
+    enabledOAuthProviders,
+    signInWithOAuth,
     verifySignUpOtp,
     setAccountPassword,
     saveSignupDiscovery,
@@ -169,6 +243,8 @@ export function AuthPopup({
   );
   const [registerReadyNotice, setRegisterReadyNotice] = useState(false);
   const [existingAccountHint, setExistingAccountHint] = useState(false);
+  const [oauthAccountProvider, setOauthAccountProvider] =
+    useState<OAuthProviderId | null>(null);
   const [isMounted, setIsMounted] = useState(false);
 
   const locale = brand?.locale ?? "en";
@@ -318,6 +394,7 @@ export function AuthPopup({
     setAccountOrigin(null);
     setRegisterReadyNotice(false);
     setExistingAccountHint(false);
+    setOauthAccountProvider(null);
     setPhase("choose");
   };
 
@@ -331,6 +408,7 @@ export function AuthPopup({
     if (!opts?.keepEmail) setEmail("");
     setRegisterReadyNotice(Boolean(opts?.readyNotice));
     setExistingAccountHint(Boolean(opts?.existingHint));
+    setOauthAccountProvider(null);
     setPhase("login");
   };
 
@@ -339,8 +417,38 @@ export function AuthPopup({
     setAccountOrigin(null);
     setRegisterReadyNotice(false);
     setExistingAccountHint(false);
+    setOauthAccountProvider(null);
     setPhase("register-email");
   };
+
+  const handleOAuthSelect = async (provider: OAuthProviderId) => {
+    try {
+      await signInWithOAuth(provider, {
+        nextPath: successHref,
+        boutiqueSlug,
+      });
+    } catch {
+      // AuthContext error
+    }
+  };
+
+  const socialButtons = (
+    <SocialSignInButtons
+      providers={enabledOAuthProviders}
+      disabled={isAuthenticating}
+      isTr={isTr}
+      onSelect={(provider) => void handleOAuthSelect(provider)}
+    />
+  );
+
+  const oauthAccountNotice = oauthAccountProvider
+    ? (() => {
+        const name = oauthAccountProvider === "apple" ? "Apple" : "Google";
+        return isTr
+          ? `Bu e-posta ile ${name} üzerinden giriş yapılmış. ${name} ile devam edin veya şifre belirlemek için "Şifremi unuttum"u kullanın.`
+          : `This email signs in with ${name}. Continue with ${name}, or use "Forgot password?" to set a password.`;
+      })()
+    : null;
 
   const finishLogin = () => {
     onAuthSuccess?.({ isNewAccount: false });
@@ -366,6 +474,7 @@ export function AuthPopup({
       setAccountOrigin(null);
       setRegisterReadyNotice(false);
       setExistingAccountHint(false);
+    setOauthAccountProvider(null);
       setPhase(
         initialMode === "login"
           ? "login"
@@ -380,6 +489,7 @@ export function AuthPopup({
       setEmail(user.email);
       setRegisterReadyNotice(false);
       setExistingAccountHint(false);
+    setOauthAccountProvider(null);
       setPhase((current) => {
         if (
           current === "welcome-profile" ||
@@ -406,6 +516,7 @@ export function AuthPopup({
     clearAuthError();
     setRegisterReadyNotice(false);
     setExistingAccountHint(false);
+    setOauthAccountProvider(null);
 
     try {
       await signInWithPassword(normalizedEmail, password);
@@ -422,6 +533,7 @@ export function AuthPopup({
     clearAuthError();
     setAccountOrigin(null);
     setExistingAccountHint(false);
+    setOauthAccountProvider(null);
     setProfileFieldError(null);
 
     try {
@@ -442,6 +554,12 @@ export function AuthPopup({
         if (status.accountOrigin) {
           setAccountOrigin(status.accountOrigin);
         }
+        return;
+      }
+
+      if (status.route === "oauth") {
+        goToLogin({ keepEmail: true });
+        setOauthAccountProvider(status.oauthProvider ?? "google");
         return;
       }
 
@@ -732,6 +850,15 @@ export function AuthPopup({
                 </div>
               ) : null}
 
+              {oauthAccountNotice && phase === "login" ? (
+                <div
+                  role="status"
+                  className="mt-5 border border-black/10 bg-neutral-50 px-4 py-3 text-center text-[12px] leading-relaxed text-neutral-700"
+                >
+                  {oauthAccountNotice}
+                </div>
+              ) : null}
+
               {crossBoutiqueNotice && phase === "login" ? (
                 <div
                   role="status"
@@ -748,6 +875,10 @@ export function AuthPopup({
                     {...fieldTransition}
                     className="mx-auto mt-8 flex w-full max-w-[420px] flex-col"
                   >
+                    {socialButtons}
+                    {enabledOAuthProviders.length ? (
+                      <AuthInlineError message={visibleAuthError} />
+                    ) : null}
                     <button
                       type="button"
                       onClick={() => goToLogin()}
@@ -774,6 +905,7 @@ export function AuthPopup({
                     onSubmit={handleLoginSubmit}
                     className="mx-auto mt-8 flex w-full max-w-[420px] flex-col gap-3"
                   >
+                    {socialButtons}
                     <label className="sr-only" htmlFor="auth-login-email">
                       {ui.emailLabel}
                     </label>
@@ -864,6 +996,7 @@ export function AuthPopup({
                     onSubmit={handleRegisterEmailSubmit}
                     className="mx-auto mt-8 flex w-full max-w-[420px] flex-col"
                   >
+                    {socialButtons}
                     <label className="sr-only" htmlFor="auth-register-email">
                       {ui.emailLabel}
                     </label>

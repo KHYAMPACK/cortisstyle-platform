@@ -28,7 +28,7 @@ import {
   resolveBoutiqueLogoUrl,
   resolveBoutiqueThemeAccent,
 } from "@/lib/tr/boutiqueBrand";
-import { getSupabaseClient } from "@/lib/supabaseClient";
+import { recordRegistrationSource } from "@/lib/tr/recordRegistrationSource";
 import {
   trBoutiqueAddressesPath,
   trBoutiqueAuthPath,
@@ -37,30 +37,6 @@ import {
 import type { TrBoutiquePublic, TrCustomerAddress } from "@/types/tr-marketplace";
 
 const spring = { type: "spring" as const, stiffness: 100, damping: 20 };
-
-async function recordRegistrationSource(boutiqueSlug: string) {
-  try {
-    const supabase = getSupabaseClient();
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    if (!session?.access_token) return;
-
-    await fetch("/api/tr/customer/registration-source", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${session.access_token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        boutiqueSlug,
-        host: typeof window !== "undefined" ? window.location.host : null,
-      }),
-    });
-  } catch {
-    // Attribution is best-effort
-  }
-}
 
 function formatAddressLine(address: TrCustomerAddress): string {
   const street = [address.line1, address.line2].filter(Boolean).join(", ");

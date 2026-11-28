@@ -5,6 +5,26 @@ import { Suspense, useEffect, useState } from "react";
 
 const LINK_ERROR_MESSAGE =
   "E-postadaki bağlantı geçersiz veya süresi dolmuş. Lütfen yeniden talep edin.";
+const CANCELLED_MESSAGE = "Giriş iptal edildi. İsterseniz tekrar deneyebilirsiniz.";
+const GENERIC_MESSAGE = "Giriş tamamlanamadı. Lütfen tekrar deneyin.";
+
+/** E-mail link failures vs. a Google / Apple sign-in that was cancelled or failed. */
+function messageForAuthError(raw: string): string {
+  const value = raw.toLowerCase();
+  if (value.includes("access_denied") || value.includes("denied") || value.includes("cancel")) {
+    return CANCELLED_MESSAGE;
+  }
+  if (
+    value.includes("access_link") ||
+    value.includes("expired") ||
+    value.includes("otp") ||
+    value.includes("token") ||
+    value.includes("email link")
+  ) {
+    return LINK_ERROR_MESSAGE;
+  }
+  return GENERIC_MESSAGE;
+}
 
 /**
  * `/auth/callback` sends a failed e-mail link back with `?auth_error=…`. Shows one
@@ -28,7 +48,7 @@ function AuthLinkErrorNoticeContent() {
 
     // Set from an effect: the message must outlive the parameter we just removed.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMessage(LINK_ERROR_MESSAGE);
+    setMessage(messageForAuthError(authError));
   }, [authError, pathname, router, searchParams]);
 
   if (!message) return null;

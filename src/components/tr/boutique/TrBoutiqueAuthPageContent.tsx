@@ -26,7 +26,7 @@ import { useTrBoutiqueProductsOptional } from "@/components/tr/boutique/TrBoutiq
 import { useAuth } from "@/context/AuthContext";
 import { isNaturalEditorialSkin } from "@/lib/tr/boutiqueHome";
 import { resolveBoutiqueBrandLabel, resolveBoutiqueLogoUrl, resolveBoutiqueThemeAccent } from "@/lib/tr/boutiqueBrand";
-import { getSupabaseClient } from "@/lib/supabaseClient";
+import { recordRegistrationSource } from "@/lib/tr/recordRegistrationSource";
 import {
   trBoutiqueAddressesPath,
   trBoutiqueAuthPath,
@@ -46,30 +46,6 @@ import type { TrBoutiquePublic } from "@/types/tr-marketplace";
 
 interface TrBoutiqueAuthPageContentProps {
   boutique: TrBoutiquePublic;
-}
-
-async function recordRegistrationSource(boutiqueSlug: string) {
-  try {
-    const supabase = getSupabaseClient();
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    if (!session?.access_token) return;
-
-    await fetch("/api/tr/customer/registration-source", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${session.access_token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        boutiqueSlug,
-        host: typeof window !== "undefined" ? window.location.host : null,
-      }),
-    });
-  } catch {
-    // Attribution is best-effort
-  }
 }
 
 const ACTION =

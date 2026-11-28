@@ -58,13 +58,19 @@ function AuthCallbackContent() {
     const code = searchParams.get("code");
     const tokenHash = searchParams.get("token_hash");
     const otpTypeRaw = searchParams.get("type");
-    const authError = searchParams.get("error_description");
+    // Provider errors (e.g. Google sign-in cancelled) arrive in the query string
+    // or, with the implicit flow, in the hash.
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const errorCode = searchParams.get("error") ?? hashParams.get("error");
+    const errorDescription =
+      searchParams.get("error_description") ?? hashParams.get("error_description");
+    const authError =
+      errorCode || errorDescription
+        ? [errorCode, errorDescription].filter(Boolean).join(": ")
+        : null;
 
-    const failTo = nextPath.includes("/auth/reset-password")
-      ? nextPath
-      : nextPath.includes("/giris")
-        ? nextPath
-        : DEFAULT_AUTH_NEXT_PATH;
+    // Back to where the sign-in started; that page shows the sign-in form again.
+    const failTo = nextPath;
 
     if (authError) {
       router.replace(

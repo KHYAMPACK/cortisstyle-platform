@@ -26,6 +26,15 @@ import {
 import { ensureUserProfile, type UserProfileContact } from "@/lib/auth/ensureUserProfile";
 import type { SignupDiscoverySourceId } from "@/lib/auth/signupDiscoverySources";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabaseClient";
+import {
+  fetchEnabledOAuthProviders,
+  linkedOAuthProviders,
+  rememberOAuthRegistrationBoutique,
+  splitProviderFullName,
+  takeOAuthRegistrationBoutique,
+  type OAuthProviderId,
+} from "@/lib/auth/oauth";
+import { recordRegistrationSource } from "@/lib/tr/recordRegistrationSource";
 import { mapSupabaseUser, type AuthUser } from "@/types/user";
 
 interface AuthContextValue {
@@ -48,6 +57,16 @@ interface AuthContextValue {
     options?: ResolveEmailAuthOptions,
   ) => Promise<void>;
   signInWithPassword: (email: string, password: string) => Promise<void>;
+  /** Social providers switched on in Supabase; empty until known. */
+  enabledOAuthProviders: OAuthProviderId[];
+  /**
+   * Leaves the site for Google / Apple. Comes back through /auth/callback to
+   * `nextPath` on the current origin (so custom domains keep their own session).
+   */
+  signInWithOAuth: (
+    provider: OAuthProviderId,
+    options?: { nextPath?: string; boutiqueSlug?: string | null },
+  ) => Promise<void>;
   verifySignUpOtp: (email: string, token: string) => Promise<void>;
   setAccountPassword: (
     password: string,
@@ -89,6 +108,15 @@ function contactFromMetadata(
     typeof metadata?.last_name === "string" ? metadata.last_name.trim() : "";
   const phone =
     typeof metadata?.phone === "string" ? metadata.phone.trim() : "";
+  // Google / Apple accounts start with only a display name. An own (even empty)
+  // first_name means the shopper set it, so the provider name never overrides it.
+  if (!firstName && !lastName && metadata && !("first_name" in metadata)) {
+    const fromProvider = splitProviderFullName(metadata);
+    return {
+      ...fromProvider,
+      ...(phone ? { phone } : {}),
+    };
+  }
   return {
     ...(firstName ? { firstName } : {}),
     ...(lastName ? { lastName } : {}),
@@ -124,6 +152,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [authError, setAuthError] = useState<string | null>(null);
   // Read before the client parses (and clears) the hash tokens. Not rendered
   // directly, so a server/client difference can't cause a hydration mismatch.
+  const [enabledOAuthProviders, setEnabledOAuthProviders] = useState<
+    OAuthProviderId[]
+  >([]);
   const [isPasswordRecoveryPending, setIsPasswordRecoveryPending] = useState(
     () =>
       typeof window !== "undefined" &&
@@ -156,12 +187,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setIsResolvingAuthRedirect(false);
       }
 
-      if (nextSession?.user) {
-        const passwordSet = isPasswordSetInMetadata(
-          nextSession.user.user_metadata as Record<string, unknown> | undefined,
-        );
+      if (event === "SIGNED_IN" && nextSession?.user) {
+        // Back from Google / Apple: record the boutique the shopper started on.
+        const pendingBoutique = takeOAuthRegistrationBoutique();
+        if (pendingBoutique) {
+          window.setTimeout(() => {
+            void recordRegistrationSource(pendingBoutique);
+          }, 0);
+        }
+      }
 
-        if (passwordSet) {
+      if (nextSession?.user) {
+        const accountComplete =
+          isPasswordSetInMetadata(
+            nextSession.user.user_metadata as Record<string, unknown> | undefined,
+          ) || linkedOAuthProviders(nextSession.user).length > 0;
+
+        if (accountComplete) {
           window.setTimeout(() => {
             void syncProfile(nextSession.user).catch((error) => {
               console.error("Profile sync failed:", error);
@@ -200,6 +242,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     void bootstrap();
+
+    void fetchEnabledOAuthProviders().then((providers) => {
+      if (isMounted) setEnabledOAuthProviders(providers);
+    });
 
     return () => {
       isMounted = false;
@@ -398,6 +444,51 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAuthenticating(false);
     }
   }, []);
+
+  const signInWithOAuth = useCallback(
+    async (
+      provider: OAuthProviderId,
+      options?: { nextPath?: string; boutiqueSlug?: string | null },
+    ) => {
+      if (!isSupabaseConfigured()) {
+        setAuthError("Supabase is not configured.");
+        return;
+      }
+
+      setIsAuthenticating(true);
+      setAuthError(null);
+
+      try {
+        const nextPath = options?.nextPath?.startsWith("/")
+          ? options.nextPath
+          : "/";
+        rememberOAuthRegistrationBoutique(
+          options?.boutiqueSlug?.trim().toLowerCase() || null,
+        );
+
+        const supabase = getSupabaseClient();
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider,
+          options: {
+            redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+            ...(provider === "google"
+              ? { queryParams: { prompt: "select_account" } }
+              : {}),
+          },
+        });
+        if (error) throw error;
+        // The browser is now leaving for the provider; keep the busy state.
+      } catch (error) {
+        rememberOAuthRegistrationBoutique(null);
+        const message =
+          error instanceof Error ? error.message : "Unable to start sign in.";
+        setAuthError(message);
+        setIsAuthenticating(false);
+        throw error;
+      }
+    },
+    [],
+  );
 
   const verifySignUpOtp = useCallback(async (email: string, token: string) => {
     if (!isSupabaseConfigured()) {
@@ -640,6 +731,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const needsPasswordSetup = useMemo(() => {
     if (!session?.user) return false;
+    // Google / Apple accounts sign in without a password; nothing to set up.
+    if (linkedOAuthProviders(session.user).length > 0) return false;
     return !isPasswordSetInMetadata(
       session.user.user_metadata as Record<string, unknown> | undefined,
     );
@@ -660,6 +753,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       dispatchSignUpOtp,
       resendSignUpOtp,
       signInWithPassword,
+      enabledOAuthProviders,
+      signInWithOAuth,
       verifySignUpOtp,
       setAccountPassword,
       updateAccountProfile,
@@ -683,6 +778,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       dispatchSignUpOtp,
       resendSignUpOtp,
       signInWithPassword,
+      enabledOAuthProviders,
+      signInWithOAuth,
       verifySignUpOtp,
       setAccountPassword,
       updateAccountProfile,

@@ -73,6 +73,7 @@ export async function POST(request: Request) {
 
     return Response.json({
       route: status.route,
+      ...(status.oauthProvider ? { oauthProvider: status.oauthProvider } : {}),
       ...(status.accountOrigin
         ? { accountOrigin: status.accountOrigin }
         : {}),
