@@ -185,7 +185,11 @@ export function TrBoutiqueSoftPlp({
         ) : null}
 
         {/* Toolbar: filters, sort, density. Sticks under the floating header. */}
-        <div className="sticky top-[84px] z-20 -mx-5 mt-5 bg-white/92 px-5 py-3 backdrop-blur md:mx-0 md:px-0">
+        {/* Follows the pill: just under it, or at the top of the screen while it is tucked away (phones). */}
+        <div
+          className="sticky z-20 -mx-5 mt-5 bg-white/95 px-5 py-3 shadow-[0_1px_0_var(--soft-line)] backdrop-blur transition-[top] duration-[350ms] ease-out md:mx-0 md:px-0 md:shadow-none motion-reduce:transition-none"
+          style={{ top: "var(--soft-hdr-offset, 84px)" }}
+        >
           <div className="flex items-center gap-2">
             {sizeOptions.length > 0 ? (
               <button

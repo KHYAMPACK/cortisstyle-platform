@@ -195,17 +195,27 @@ export function TrBoutiqueSoftHeader({ boutique }: { boutique: TrBoutiquePublic 
     const mobile = window.matchMedia(MOBILE_QUERY);
     let lastY = window.scrollY;
     let ticking = false;
+    let isHidden = false;
     const update = () => {
       const y = window.scrollY;
       const strip = stripRef.current?.offsetHeight ?? 0;
       const gap = mobile.matches ? 10 : 14;
-      root.style.setProperty("--soft-hdr-top", `${Math.max(gap, strip + gap - y)}px`);
+      const top = Math.max(gap, strip + gap - y);
+      root.style.setProperty("--soft-hdr-top", `${top}px`);
       if (mobile.matches && panelRef.current === "none") {
-        if (y > lastY + 10 && y > 140) setHidden(true);
-        else if (y < lastY - 6 || y < 60) setHidden(false);
+        if (y > lastY + 10 && y > 140) isHidden = true;
+        else if (y < lastY - 6 || y < 60) isHidden = false;
       } else {
-        setHidden(false);
+        isHidden = false;
       }
+      setHidden(isHidden);
+      // Where the pill's bottom edge is, for sticky bars below it (the list page's
+      // filter bar): just under the pill, or the top of the screen while it is tucked away.
+      const bar = root.querySelector<HTMLElement>(".soft-hdr__bar")?.offsetHeight ?? 0;
+      document.documentElement.style.setProperty(
+        "--soft-hdr-offset",
+        `${isHidden ? 0 : top + bar + 8}px`,
+      );
       lastY = y;
       ticking = false;
     };
@@ -218,6 +228,7 @@ export function TrBoutiqueSoftHeader({ boutique }: { boutique: TrBoutiquePublic 
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
+      document.documentElement.style.removeProperty("--soft-hdr-offset");
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
