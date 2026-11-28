@@ -25,14 +25,14 @@ export async function POST(request: Request) {
   const boutiqueSlug = (body.boutiqueSlug ?? "").trim().toLowerCase();
   const ip = clientIpFromRequest(request);
 
-  const ipLimit = consumeRateLimit({
+  const ipLimit = await consumeRateLimit({
     key: `auth-reset:ip:${ip}`,
     ...AUTH_MAIL_RATE_LIMITS.resetPerIp,
   });
   if (!ipLimit.ok) return rateLimitResponse(ipLimit.retryAfterSec);
 
   if (email && boutiqueSlug) {
-    const emailLimit = consumeRateLimit({
+    const emailLimit = await consumeRateLimit({
       key: `auth-reset:email:${boutiqueSlug}:${email}`,
       ...AUTH_MAIL_RATE_LIMITS.resetPerEmail,
     });

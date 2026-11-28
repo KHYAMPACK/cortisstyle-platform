@@ -15,7 +15,7 @@ interface CheckEmailPayload {
 
 export async function POST(request: Request) {
   const ip = clientIpFromRequest(request);
-  const ipLimit = consumeRateLimit({
+  const ipLimit = await consumeRateLimit({
     key: `auth-check-email:ip:${ip}`,
     limit: 30,
     windowMs: 60_000,
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Enter a valid email address." }, { status: 400 });
   }
 
-  const emailLimit = consumeRateLimit({
+  const emailLimit = await consumeRateLimit({
     key: `auth-check-email:email:${email}`,
     limit: 10,
     windowMs: 60_000,

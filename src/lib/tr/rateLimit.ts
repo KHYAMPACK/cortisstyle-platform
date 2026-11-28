@@ -1,8 +1,9 @@
 /**
- * Lightweight in-memory rate limiter for serverless Node routes.
- * Per-isolate only (Vercel instances don't share memory) — still stops
- * casual abuse and burst spam from a single edge instance.
+ * Rate limiter for serverless Node routes. Counts in Postgres so every Vercel
+ * instance shares the window; the in-memory buckets below are only the fallback.
  */
+
+import { getServiceSupabase } from "@/lib/supabaseAdmin";
 
 type Bucket = {
   count: number;
@@ -32,11 +33,51 @@ export type RateLimitResult =
   | { ok: true; remaining: number }
   | { ok: false; retryAfterSec: number };
 
-export function consumeRateLimit(input: {
+type RateLimitInput = {
   key: string;
   limit: number;
   windowMs: number;
-}): RateLimitResult {
+};
+
+/** Set once the shared counter is found missing, so we stop asking every request. */
+let sharedStoreUnavailable = false;
+
+/**
+ * Counts against `tr_rate_limits` in Postgres (shared by every Vercel instance,
+ * see supabase/patch_tr_rate_limits.sql). Falls back to the per-instance memory
+ * counter when the service role or the function isn't there — never blocks a
+ * request because the limiter itself failed.
+ */
+export async function consumeRateLimit(
+  input: RateLimitInput,
+): Promise<RateLimitResult> {
+  const admin = sharedStoreUnavailable ? null : getServiceSupabase();
+  if (admin) {
+    const { data, error } = await admin.rpc("tr_consume_rate_limit", {
+      p_key: input.key,
+      p_limit: input.limit,
+      p_window_ms: input.windowMs,
+    });
+    const row = (Array.isArray(data) ? data[0] : data) as
+      | { allowed: boolean; remaining: number; retry_after_sec: number }
+      | null
+      | undefined;
+    if (!error && row) {
+      return row.allowed
+        ? { ok: true, remaining: row.remaining }
+        : { ok: false, retryAfterSec: row.retry_after_sec };
+    }
+    if (error?.code === "PGRST202" || error?.code === "42883") {
+      // Function not created yet (patch not applied).
+      sharedStoreUnavailable = true;
+    } else if (error) {
+      console.error("Shared rate limit failed, using memory:", error.message);
+    }
+  }
+  return consumeMemoryRateLimit(input);
+}
+
+function consumeMemoryRateLimit(input: RateLimitInput): RateLimitResult {
   const now = Date.now();
   prune(now);
 

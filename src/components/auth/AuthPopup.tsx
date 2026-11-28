@@ -9,6 +9,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { AuthTermsNotice } from "@/components/legal/AuthTermsNotice";
 import { useAuth } from "@/context/AuthContext";
 import { DEFAULT_AUTH_NEXT_PATH } from "@/lib/auth/authRedirect";
+import { MIN_NEW_PASSWORD_LENGTH } from "@/lib/auth/authTypes";
 import {
   classifyAuthError,
   localizeAuthError,
@@ -234,7 +235,7 @@ export function AuthPopup({
         resend: "Kodu yeniden gönder",
         sending: "Gönderiliyor...",
         newPasswordLabel: "Yeni şifre",
-        newPasswordPlaceholder: "Şifrenizi oluşturun...",
+        newPasswordPlaceholder: "Şifrenizi oluşturun (en az 8 karakter)...",
         confirmPasswordPlaceholder: "Şifrenizi tekrar girin...",
         passwordMismatch: "Şifreler eşleşmiyor.",
         savePassword: "Üyeliği tamamla",
@@ -281,7 +282,7 @@ export function AuthPopup({
         resend: "Resend code",
         sending: "Sending...",
         newPasswordLabel: "Password",
-        newPasswordPlaceholder: "Create your password...",
+        newPasswordPlaceholder: "Create your password (8+ characters)...",
         confirmPasswordPlaceholder: "Confirm your password...",
         passwordMismatch: "Passwords do not match.",
         savePassword: "Complete registration",
@@ -1072,7 +1073,7 @@ export function AuthPopup({
                       id="auth-new-password"
                       type="password"
                       required
-                      minLength={6}
+                      minLength={MIN_NEW_PASSWORD_LENGTH}
                       autoComplete="new-password"
                       value={newPassword}
                       onChange={(event) => setNewPassword(event.target.value)}
@@ -1084,7 +1085,7 @@ export function AuthPopup({
                       id="auth-confirm-password"
                       type="password"
                       required
-                      minLength={6}
+                      minLength={MIN_NEW_PASSWORD_LENGTH}
                       autoComplete="new-password"
                       value={confirmPassword}
                       onChange={(event) =>
@@ -1095,8 +1096,8 @@ export function AuthPopup({
                       placeholder={ui.confirmPasswordPlaceholder}
                     />
 
-                    {newPassword.length >= 6 &&
-                    confirmPassword.length >= 6 &&
+                    {newPassword.length >= MIN_NEW_PASSWORD_LENGTH &&
+                    confirmPassword.length >= MIN_NEW_PASSWORD_LENGTH &&
                     newPassword !== confirmPassword ? (
                       <p className="text-center text-[11px] text-red-600">
                         {ui.passwordMismatch}
@@ -1113,7 +1114,7 @@ export function AuthPopup({
                       type="submit"
                       disabled={
                         isAuthenticating ||
-                        newPassword.length < 6 ||
+                        newPassword.length < MIN_NEW_PASSWORD_LENGTH ||
                         newPassword !== confirmPassword
                       }
                       className={primaryButtonClass}

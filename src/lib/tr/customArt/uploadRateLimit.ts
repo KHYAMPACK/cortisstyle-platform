@@ -15,7 +15,7 @@ export async function enforceCustomerReferenceUploadRateLimit(
   boutiqueId: string,
 ): Promise<Response | null> {
   const ip = clientIpFromRequest(request);
-  const ipLimit = consumeRateLimit({
+  const ipLimit = await consumeRateLimit({
     key: `customer-ref-upload:ip:${ip}`,
     limit: CUSTOMER_REFERENCE_UPLOAD_RATE_LIMITS.perIp.limit,
     windowMs: CUSTOMER_REFERENCE_UPLOAD_RATE_LIMITS.perIp.windowMs,
@@ -24,7 +24,7 @@ export async function enforceCustomerReferenceUploadRateLimit(
     return rateLimitResponse(ipLimit.retryAfterSec);
   }
 
-  const boutiqueLimit = consumeRateLimit({
+  const boutiqueLimit = await consumeRateLimit({
     key: `customer-ref-upload:boutique:${boutiqueId}`,
     limit: CUSTOMER_REFERENCE_UPLOAD_RATE_LIMITS.perBoutique.limit,
     windowMs: CUSTOMER_REFERENCE_UPLOAD_RATE_LIMITS.perBoutique.windowMs,

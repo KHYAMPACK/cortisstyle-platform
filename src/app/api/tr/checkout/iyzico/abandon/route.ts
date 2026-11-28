@@ -67,7 +67,7 @@ export async function POST(request: Request) {
   }
 
   const ip = clientIpFromRequest(request);
-  const limited = consumeRateLimit({
+  const limited = await consumeRateLimit({
     key: `iyzico-abandon:${ip}`,
     ...CHECKOUT_RATE_LIMITS.iyzicoAbandonPerIp,
   });

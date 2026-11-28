@@ -104,7 +104,7 @@ export async function POST(request: Request) {
   }
 
   const ip = clientIpFromRequest(request);
-  const ipLimit = consumeRateLimit({
+  const ipLimit = await consumeRateLimit({
     key: `checkout:ip:${ip}`,
     ...CHECKOUT_RATE_LIMITS.perIp,
   });
@@ -141,7 +141,7 @@ export async function POST(request: Request) {
   let boutique: TrBoutiquePublic | null = null;
 
   if (boutiqueSlug) {
-    const boutiqueLimit = consumeRateLimit({
+    const boutiqueLimit = await consumeRateLimit({
       key: `checkout:boutique:${boutiqueSlug}`,
       ...CHECKOUT_RATE_LIMITS.perBoutique,
     });

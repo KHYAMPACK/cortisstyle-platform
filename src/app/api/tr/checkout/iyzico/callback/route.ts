@@ -67,7 +67,7 @@ async function handleCallback(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const boutiqueSlug = url.searchParams.get("boutique")?.trim().toLowerCase() ?? "";
   const ip = clientIpFromRequest(request);
-  const limited = consumeRateLimit({
+  const limited = await consumeRateLimit({
     key: `iyzico-callback:${ip}`,
     ...CHECKOUT_RATE_LIMITS.iyzicoCallbackPerIp,
   });

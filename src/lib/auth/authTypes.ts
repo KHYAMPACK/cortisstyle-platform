@@ -29,3 +29,9 @@ export function isPasswordSetInMetadata(
 ): boolean {
   return metadata?.password_set === true;
 }
+
+/**
+ * Minimum length for a new password (sign-up, reset). Sign-in doesn't check it,
+ * so older accounts with shorter passwords can still log in.
+ */
+export const MIN_NEW_PASSWORD_LENGTH = 8;

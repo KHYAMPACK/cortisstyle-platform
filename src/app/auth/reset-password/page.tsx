@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useAuth } from "@/context/AuthContext";
 import { localizeAuthError } from "@/lib/auth/authErrorMessage";
+import { MIN_NEW_PASSWORD_LENGTH } from "@/lib/auth/authTypes";
 import { DEFAULT_AUTH_NEXT_PATH } from "@/lib/authRedirect";
 import { trPanelPath } from "@/lib/tr/paths";
 import {
@@ -94,7 +95,7 @@ export default function ResetPasswordPage() {
     : null;
 
   const {
-    isAuthenticated,
+    user,
     isInitializing,
     setAccountPassword,
     isAuthenticating,
@@ -166,7 +167,7 @@ export default function ResetPasswordPage() {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#FAFAF8] px-4">
         <div className="w-full max-w-md border border-black/10 bg-white p-8 text-center shadow-sm">
@@ -225,18 +226,18 @@ export default function ResetPasswordPage() {
               <input
                 type="password"
                 required
-                minLength={6}
+                minLength={MIN_NEW_PASSWORD_LENGTH}
                 autoComplete="new-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 disabled={isAuthenticating}
                 className={monoInputClass}
-                placeholder="YENİ ŞİFRE…"
+                placeholder="YENİ ŞİFRE (EN AZ 8 KARAKTER)…"
               />
               <input
                 type="password"
                 required
-                minLength={6}
+                minLength={MIN_NEW_PASSWORD_LENGTH}
                 autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
@@ -245,8 +246,8 @@ export default function ResetPasswordPage() {
                 placeholder="ŞİFREYİ TEKRARLA…"
               />
 
-              {password.length >= 6 &&
-              confirmPassword.length >= 6 &&
+              {password.length >= MIN_NEW_PASSWORD_LENGTH &&
+              confirmPassword.length >= MIN_NEW_PASSWORD_LENGTH &&
               password !== confirmPassword ? (
                 <p className="text-center text-[11px] text-red-600">
                   Şifreler eşleşmiyor.
@@ -263,7 +264,7 @@ export default function ResetPasswordPage() {
                 type="submit"
                 disabled={
                   isAuthenticating ||
-                  password.length < 6 ||
+                  password.length < MIN_NEW_PASSWORD_LENGTH ||
                   password !== confirmPassword
                 }
                 className={primaryButtonClass}

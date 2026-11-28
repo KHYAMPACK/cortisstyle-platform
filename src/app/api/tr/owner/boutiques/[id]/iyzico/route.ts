@@ -49,7 +49,7 @@ export async function PUT(request: Request, context: RouteContext) {
   const access = await authorize(request, context);
   if ("response" in access) return access.response;
 
-  const limited = consumeRateLimit({
+  const limited = await consumeRateLimit({
     key: `iyzico-connect:${access.id}:${access.userId}`,
     limit: 8,
     windowMs: 15 * 60 * 1000,

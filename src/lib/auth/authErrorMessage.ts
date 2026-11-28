@@ -31,8 +31,8 @@ const COPY: Record<AuthErrorKind, { en: string; tr: string }> = {
     en: "Email is not verified yet. Enter the code from your inbox.",
   },
   weak_password: {
-    tr: "Şifre en az 6 karakter olmalı.",
-    en: "Password must be at least 6 characters.",
+    tr: "Şifre en az 8 karakter olmalı.",
+    en: "Password must be at least 8 characters.",
   },
   same_password: {
     tr: "Yeni şifre eskisinden farklı olmalı.",

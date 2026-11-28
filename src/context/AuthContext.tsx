@@ -63,6 +63,12 @@ interface AuthContextValue {
     options?: ResolveEmailAuthOptions,
   ) => Promise<void>;
   needsPasswordSetup: boolean;
+  /**
+   * A recovery link signed the user in somewhere other than our own callback
+   * (Supabase fell back to the Site URL) — they still need the reset form.
+   */
+  isPasswordRecoveryPending: boolean;
+  clearPasswordRecoveryPending: () => void;
   signOut: () => Promise<void>;
   clearAuthError: () => void;
   setIsResolvingAuthRedirect: (value: boolean) => void;
@@ -112,10 +118,17 @@ function isAlreadyRegisteredAuthError(message: string, code?: string): boolean {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [isInitializing, setIsInitializing] = useState(true);
+  const [isInitializing, setIsInitializing] = useState(() => isSupabaseConfigured());
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [isResolvingAuthRedirect, setIsResolvingAuthRedirect] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  // Read before the client parses (and clears) the hash tokens. Not rendered
+  // directly, so a server/client difference can't cause a hydration mismatch.
+  const [isPasswordRecoveryPending, setIsPasswordRecoveryPending] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.location.hash.includes("type=recovery"),
+  );
 
   const user = useMemo(
     () => (session?.user ? mapSupabaseUser(session.user) : null),
@@ -124,7 +137,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isSupabaseConfigured()) {
-      setIsInitializing(false);
       return;
     }
 
@@ -135,6 +147,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
+
+      if (event === "PASSWORD_RECOVERY") {
+        setIsPasswordRecoveryPending(true);
+      }
 
       if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
         setIsResolvingAuthRedirect(false);
@@ -618,12 +634,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthError(null);
   }, []);
 
+  const clearPasswordRecoveryPending = useCallback(() => {
+    setIsPasswordRecoveryPending(false);
+  }, []);
+
   const needsPasswordSetup = useMemo(() => {
     if (!session?.user) return false;
     return !isPasswordSetInMetadata(
       session.user.user_metadata as Record<string, unknown> | undefined,
     );
-  }, [session?.user]);
+  }, [session]);
 
   /** Fully usable session — OTP-verified but password not set does not count. */
   const isAuthenticated = Boolean(session?.user) && !needsPasswordSetup;
@@ -646,6 +666,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       saveSignupDiscovery,
       requestPasswordReset,
       needsPasswordSetup,
+      isPasswordRecoveryPending,
+      clearPasswordRecoveryPending,
       signOut,
       clearAuthError,
       setIsResolvingAuthRedirect,
@@ -667,6 +689,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       saveSignupDiscovery,
       requestPasswordReset,
       needsPasswordSetup,
+      isPasswordRecoveryPending,
+      clearPasswordRecoveryPending,
       signOut,
       clearAuthError,
     ],

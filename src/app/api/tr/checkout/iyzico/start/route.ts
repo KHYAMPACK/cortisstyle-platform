@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   }
 
   const ip = clientIpFromRequest(request);
-  const limited = consumeRateLimit({
+  const limited = await consumeRateLimit({
     key: `iyzico-start:${ip}`,
     ...CHECKOUT_RATE_LIMITS.iyzicoStartPerIp,
   });
