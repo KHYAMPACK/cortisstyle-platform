@@ -56,7 +56,7 @@ function AuthLinkErrorNoticeContent() {
   return (
     <div
       role="alert"
-      className="fixed inset-x-0 top-4 z-[60] mx-auto flex w-[min(92vw,28rem)] items-start gap-3 border border-red-200 bg-white px-4 py-3 text-sm text-red-700 shadow-lg"
+      className="fixed inset-x-0 top-4 z-[120] mx-auto flex w-[min(92vw,28rem)] items-start gap-3 border border-red-200 bg-white px-4 py-3 text-sm text-red-700 shadow-lg"
     >
       <p className="flex-1 leading-relaxed">{message}</p>
       <button

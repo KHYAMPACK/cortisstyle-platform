@@ -49,6 +49,10 @@ const primaryButtonClass =
 const secondaryButtonClass =
   "mt-3 w-full border border-jet-black bg-white px-5 py-4 text-center font-mono text-[10px] tracking-[0.32em] text-jet-black uppercase transition-opacity hover:bg-neutral-50 disabled:opacity-60";
 
+/** E-mail options when a social sign-in leads: small, outlined, side by side. */
+const quietEmailButtonClass =
+  "w-full border border-neutral-300 bg-white px-3 py-3 text-center font-mono text-[9px] tracking-[0.22em] text-neutral-600 uppercase transition-colors hover:border-neutral-500 hover:text-neutral-900 disabled:opacity-60";
+
 const textLinkClass =
   "text-meta mt-4 w-full text-[10px] tracking-[0.22em] uppercase transition-colors hover:text-jet-black";
 
@@ -157,11 +161,18 @@ function SocialSignInButtons({
             disabled={disabled}
             className={
               isApple
-                ? "flex w-full items-center justify-center gap-3 border border-black bg-black px-5 py-3.5 text-[14px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
-                : "flex w-full items-center justify-center gap-3 border border-neutral-300 bg-white px-5 py-3.5 text-[14px] font-medium text-neutral-800 transition-colors hover:bg-neutral-50 disabled:opacity-60"
+                ? "flex w-full items-center justify-center gap-3 border border-black bg-black px-5 py-4 text-[15px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+                : "flex w-full items-center justify-center gap-3 border border-[#131314] bg-[#131314] px-5 py-4 text-[15px] font-medium text-[#E3E3E3] transition-opacity hover:opacity-90 disabled:opacity-60"
             }
           >
-            {isApple ? <AppleMark /> : <GoogleMark />}
+            {isApple ? (
+              <AppleMark />
+            ) : (
+              // Google dark-theme button: the multicolour G sits on a white disc.
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white">
+                <GoogleMark />
+              </span>
+            )}
             {label}
           </button>
         );
@@ -246,6 +257,8 @@ export function AuthPopup({
   const [oauthAccountProvider, setOauthAccountProvider] =
     useState<OAuthProviderId | null>(null);
   const [isMounted, setIsMounted] = useState(false);
+  /** First screen: e-mail is one "continue with e-mail" button until opened. */
+  const [showEmailOptions, setShowEmailOptions] = useState(false);
 
   const locale = brand?.locale ?? "en";
   const isTr = locale === "tr";
@@ -281,6 +294,9 @@ export function AuthPopup({
         close: "Kapat",
         chooseLogin: "Giriş yap",
         chooseRegister: "Üye ol",
+        emailContinue: "E-posta ile devam et",
+        emailSignIn: "E-posta ile giriş",
+        emailRegister: "E-posta ile üye ol",
         emailLabel: "E-posta adresi",
         emailPlaceholder: "E-posta adresiniz...",
         firstNameLabel: "Ad",
@@ -328,6 +344,9 @@ export function AuthPopup({
         close: "Close",
         chooseLogin: "Sign in",
         chooseRegister: "Create account",
+        emailContinue: "Continue with email",
+        emailSignIn: "Sign in with email",
+        emailRegister: "Sign up with email",
         emailLabel: "Email address",
         emailPlaceholder: "Enter your email...",
         firstNameLabel: "First name",
@@ -389,6 +408,7 @@ export function AuthPopup({
   };
 
   const goToChoose = () => {
+    setShowEmailOptions(false);
     resetSensitiveFields();
     resetRegisterProfileFields();
     setAccountOrigin(null);
@@ -469,6 +489,7 @@ export function AuthPopup({
   useEffect(() => {
     if (!isOpen) {
       setEmail("");
+      setShowEmailOptions(false);
       resetRegisterProfileFields();
       resetSensitiveFields();
       setAccountOrigin(null);
@@ -875,25 +896,63 @@ export function AuthPopup({
                     {...fieldTransition}
                     className="mx-auto mt-8 flex w-full max-w-[420px] flex-col"
                   >
-                    {socialButtons}
                     {enabledOAuthProviders.length ? (
-                      <AuthInlineError message={visibleAuthError} />
-                    ) : null}
-                    <button
-                      type="button"
-                      onClick={() => goToLogin()}
-                      className={primaryButtonClass}
-                      style={primaryBtnStyle}
-                    >
-                      {ui.chooseLogin}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => goToRegister()}
-                      className={secondaryButtonClass}
-                    >
-                      {ui.chooseRegister}
-                    </button>
+                      <>
+                        {/* Social sign-in is the main path; e-mail stays available, quieter. */}
+                        {socialButtons}
+                        <AuthInlineError message={visibleAuthError} />
+                        {showEmailOptions ? (
+                          <motion.div
+                            key="email-options"
+                            initial={{ opacity: 0, y: -6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="grid grid-cols-2 gap-3"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => goToLogin()}
+                              className={quietEmailButtonClass}
+                            >
+                              {ui.emailSignIn}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => goToRegister()}
+                              className={quietEmailButtonClass}
+                            >
+                              {ui.emailRegister}
+                            </button>
+                          </motion.div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setShowEmailOptions(true)}
+                            aria-expanded={false}
+                            className={quietEmailButtonClass}
+                          >
+                            {ui.emailContinue}
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => goToLogin()}
+                          className={primaryButtonClass}
+                          style={primaryBtnStyle}
+                        >
+                          {ui.chooseLogin}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => goToRegister()}
+                          className={secondaryButtonClass}
+                        >
+                          {ui.chooseRegister}
+                        </button>
+                      </>
+                    )}
                     {termsNotice}
                   </motion.div>
                 ) : null}

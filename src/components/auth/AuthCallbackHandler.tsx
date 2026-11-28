@@ -3,7 +3,11 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import type { EmailOtpType } from "@supabase/supabase-js";
-import { IntroLoader } from "@/components/IntroLoader";
+import {
+  AuthBrandLoader,
+  resolveAuthBoutiqueSlug,
+} from "@/components/auth/AuthBrandLoader";
+import { useBoutiqueSlug } from "@/lib/tr/boutiqueStorefrontContext";
 import {
   DEFAULT_AUTH_NEXT_PATH,
   safeAuthNextPath,
@@ -42,6 +46,10 @@ function AuthCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [statusMessage, setStatusMessage] = useState("VALIDATING ACCESS");
+  const boutiqueSlug = resolveAuthBoutiqueSlug(
+    useBoutiqueSlug(),
+    searchParams.get("next"),
+  );
 
   useEffect(() => {
     if (!isSupabaseConfigured()) {
@@ -149,13 +157,30 @@ function AuthCallbackContent() {
     };
   }, [router, searchParams]);
 
-  return <IntroLoader forceActive statusLabel={statusMessage} />;
+  // A store sign-in shows that store, in Turkish; the platform keeps its own loader.
+  const label = boutiqueSlug
+    ? statusMessage === "ACCESS GRANTED"
+      ? "Giriş yapıldı"
+      : "Giriş yapılıyor"
+    : statusMessage;
+
+  return <AuthBrandLoader boutiqueSlug={boutiqueSlug} statusLabel={label} />;
+}
+
+function AuthCallbackFallback() {
+  const hostSlug = useBoutiqueSlug();
+  return (
+    <AuthBrandLoader
+      boutiqueSlug={hostSlug}
+      statusLabel={hostSlug ? "Giriş yapılıyor" : "VALIDATING ACCESS"}
+    />
+  );
 }
 
 export function AuthCallbackHandler() {
   return (
     <Suspense
-      fallback={<IntroLoader forceActive statusLabel="VALIDATING ACCESS" />}
+      fallback={<AuthCallbackFallback />}
     >
       <AuthCallbackContent />
     </Suspense>
