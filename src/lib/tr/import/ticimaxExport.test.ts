@@ -20,12 +20,12 @@ function row(values: Record<string, string>): string[] {
 }
 
 const base = {
-  URUNKARTIID: "10", URUNID: "100", STOKKODU: "SKU-10", URUNADI: "Zeytin", MARKA: "TEOFARM",
+  URUNKARTIID: "10", URUNID: "100", STOKKODU: "SKU-10", URUNADI: "Zeytin", MARKA: "TERRAFARM",
   KATEGORILER: "Gıda;Gıda>Gıda Paketleri;Vitrin;", BREADCRUMBKAT: "Gıda>Gıda Paketleri",
   STOKADEDI: "9", SATISFIYATI: "600", INDIRIMLIFIYAT: "0", PIYASAFIYATI: "0", KDVORANI: "1",
   KARTAKTIF: "1", URUNAKTIF: "1", KARGOAGIRLIGI: "2", ANAHTARKELIME: "zeytin, halhalı, zeytin, a",
   YENIURUN: "1", VITRIN: "0", UCRETSIZKARGO: "0", ONYAZI: "<p>Kısa</p>", ACIKLAMA: "<p>Uzun metin</p>",
-  SEO_SAYFABASLIK: "Zeytin | Teofarm",
+  SEO_SAYFABASLIK: "Zeytin | Terrafarm",
 };
 
 describe("prices", () => {
@@ -150,8 +150,8 @@ describe("readExportProducts", () => {
 
 describe("cleanBrand", () => {
   it("cases upper-case makers, drops placeholders and applies the client's fixes", () => {
-    assert.equal(cleanBrand("TEOFARM"), "Teofarm");
-    assert.equal(cleanBrand("Tohumluk Vakfı"), "Tohumluk Vakfı");
+    assert.equal(cleanBrand("TERRAFARM"), "Terrafarm");
+    assert.equal(cleanBrand("Ege Kooperatifi"), "Ege Kooperatifi");
     assert.equal(cleanBrand("Test Marka"), null);
     assert.equal(cleanBrand("  "), null);
     assert.equal(cleanBrand("Marbling Desing", { "marbling desing": "Marbling Design" }), "Marbling Design");

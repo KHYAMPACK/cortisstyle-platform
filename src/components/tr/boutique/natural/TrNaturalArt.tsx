@@ -73,7 +73,7 @@ export function TrNaturalDandelion({
   );
 }
 
-/** The yellow dandelion bloom (the "o" of the Tohumluktan wordmark). */
+/** The yellow dandelion bloom (the "o" of the natural skin's drawn wordmark). */
 export function TrNaturalBloom({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden className={className}>

@@ -9,9 +9,9 @@ import {
 describe("a store's own page title and description", () => {
   it("reads them from editorial_content.seo, cleaned and limited", () => {
     const seo = readSeoOverride({
-      seo: { title: "  Tohumluktan |  Doğal ürünler ", description: "x".repeat(300) },
+      seo: { title: "  Örnek Dükkan |  Doğal ürünler ", description: "x".repeat(300) },
     });
-    assert.equal(seo.title, "Tohumluktan | Doğal ürünler");
+    assert.equal(seo.title, "Örnek Dükkan | Doğal ürünler");
     assert.equal(seo.description?.length, 170);
   });
 

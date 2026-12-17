@@ -40,9 +40,9 @@ function product(
 }
 
 const boutique = {
-  name: "Tohumluktan",
+  name: "Örnek Dükkan",
   description:
-    "Hatay'ın bereketli topraklarından doğal ürünler. Bir vakıf kuruluşudur.",
+    "Ege'nin bereketli topraklarından doğal ürünler. Küçük bir aile işletmesiyiz.",
   editorialContent: null,
   shippingFeeKurus: 0,
   freeShippingMinItems: null,
@@ -79,17 +79,17 @@ describe("readNaturalOverrides", () => {
   it("reads the banner link and the about intro, dropping unsafe links and empty text", () => {
     const o = readNaturalOverrides({
       natural: {
-        announcementHref: "https://vakif.example/",
+        announcementHref: "https://kooperatif.example/",
         aboutIntro: {
-          title: " Tohumluktan ",
+          title: " Örnek Dükkan ",
           paragraphs: ["Birinci  paragraf", "", 7, "İkinci"],
           signoff: "Sevgi ve saygımızla;",
           imageUrl: "javascript:alert(1)",
         },
       },
     });
-    assert.equal(o.announcementHref, "https://vakif.example/");
-    assert.equal(o.aboutIntro?.title, "Tohumluktan");
+    assert.equal(o.announcementHref, "https://kooperatif.example/");
+    assert.equal(o.aboutIntro?.title, "Örnek Dükkan");
     assert.deepEqual(o.aboutIntro?.paragraphs, ["Birinci paragraf", "İkinci"]);
     assert.equal(o.aboutIntro?.imageUrl, null);
     assert.equal(readNaturalOverrides({ natural: { aboutIntro: { title: "T", paragraphs: [] } } }).aboutIntro, null);
@@ -110,14 +110,14 @@ describe("safeHref", () => {
 describe("listProducers", () => {
   it("counts distinct makers, most products first", () => {
     const list = listProducers([
-      { brand: "Teofarm" },
+      { brand: "Terrafarm" },
       { brand: " Verdaa " },
-      { brand: "Teofarm" },
+      { brand: "Terrafarm" },
       { brand: null },
       {},
     ]);
     assert.deepEqual(list, [
-      { name: "Teofarm", count: 2 },
+      { name: "Terrafarm", count: 2 },
       { name: "Verdaa", count: 1 },
     ]);
   });
@@ -127,8 +127,8 @@ describe("buildNaturalHome", () => {
   it("renders a complete page for a store with no products", () => {
     const home = buildNaturalHome({ boutique, products: [], taxonomy, coverOf });
     assert.equal(home.empty, true);
-    assert.equal(home.hero.title, "Hatay'ın bereketli topraklarından doğal ürünler");
-    assert.equal(home.hero.body, "Bir vakıf kuruluşudur.");
+    assert.equal(home.hero.title, "Ege'nin bereketli topraklarından doğal ürünler");
+    assert.equal(home.hero.body, "Küçük bir aile işletmesiyiz.");
     assert.deepEqual(home.hero.images, []);
     // No product anywhere: every top-level category still shows as a tile.
     assert.deepEqual(
@@ -179,8 +179,8 @@ describe("buildNaturalHome", () => {
     const home = buildNaturalHome({
       boutique,
       products: [
-        product("1", "taki", { brand: "Teofarm" }),
-        product("2", "taki", { brand: "Teofarm", status: "sold" }),
+        product("1", "taki", { brand: "Terrafarm" }),
+        product("2", "taki", { brand: "Terrafarm", status: "sold" }),
       ],
       taxonomy,
       coverOf,
@@ -190,13 +190,13 @@ describe("buildNaturalHome", () => {
     const two = buildNaturalHome({
       boutique,
       products: [
-        product("1", "taki", { brand: "Teofarm" }),
+        product("1", "taki", { brand: "Terrafarm" }),
         product("2", "taki", { brand: "Verdaa" }),
       ],
       taxonomy,
       coverOf,
     });
-    assert.deepEqual(two.producers.list.map((p) => p.name), ["Teofarm", "Verdaa"]);
+    assert.deepEqual(two.producers.list.map((p) => p.name), ["Terrafarm", "Verdaa"]);
   });
 
   it("lets the store's own copy replace the defaults", () => {

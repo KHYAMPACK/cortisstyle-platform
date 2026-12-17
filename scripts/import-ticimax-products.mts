@@ -1,8 +1,8 @@
 /**
  * Copy products from a store's public Ticimax site into its store here.
  *
- *   npx tsx scripts/import-ticimax-products.mts --slug tohumluktan \
- *     --site https://tohumluktan.com.tr --pick gida-paketleri:4,kolye:2,sabun:4 --dry-run
+ *   npx tsx scripts/import-ticimax-products.mts --slug ornek-dukkan \
+ *     --site https://eski-magaza.example --pick gida-paketleri:4,kolye:2,sabun:4 --dry-run
  *
  * --pick lists "category-slug:how-many". The slug is used on both sides: the Ticimax
  * category page is `<site>/<slug>` and the product is filed under the store's category

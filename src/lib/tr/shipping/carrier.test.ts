@@ -71,7 +71,7 @@ describe("carrier lookup", () => {
   it("finds Basit Kargo for lilabutik, whatever the casing, and nothing for a hand-shipping store", () => {
     assert.equal(getCarrier("lilabutik"), basitKargoCarrier);
     assert.equal(getCarrier(" LilaButik ")?.id, "basitkargo");
-    assert.equal(getCarrier("tohumluktan"), null);
+    assert.equal(getCarrier("ornek-dukkan"), null);
     assert.equal(getCarrier(""), null);
   });
 
@@ -91,13 +91,13 @@ describe("carrier lookup", () => {
 });
 
 describe("a store with no carrier integration", () => {
-  const manual = { id: "b1", slug: "tohumluktan" };
+  const manual = { id: "b1", slug: "ornek-dukkan" };
 
   it("reads give back what they were given", async () => {
     const o = order();
-    assert.equal(await refreshCarrierOrder("tohumluktan", o), o);
+    assert.equal(await refreshCarrierOrder("ornek-dukkan", o), o);
     const list = [o];
-    assert.equal(await refreshCarrierShipmentsForOrders("tohumluktan", list), list);
+    assert.equal(await refreshCarrierShipmentsForOrders("ornek-dukkan", list), list);
   });
 
   it("auto-fulfilment does nothing, and cancelling a live shipment is a no-op", async () => {

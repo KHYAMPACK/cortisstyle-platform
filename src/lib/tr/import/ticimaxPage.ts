@@ -106,7 +106,7 @@ function metaContent(html: string, property: string): string | null {
   return value || null;
 }
 
-/** "TEOFARM" → "Teofarm", "DEFNE APOLLON İPEKÇİLİK" → "Defne Apollon İpekçilik". */
+/** "TERRAFARM" → "Terrafarm", "DEFNE APOLLON İPEKÇİLİK" → "Defne Apollon İpekçilik". */
 export function titleCaseBrand(name: string): string {
   const trimmed = name.replace(/\s+/g, " ").trim();
   if (trimmed !== trimmed.toLocaleUpperCase("tr")) return trimmed; // already mixed case

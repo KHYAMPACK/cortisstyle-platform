@@ -8,7 +8,6 @@ export type TrEditorialSkinId = "classic" | "atelier" | "natural" | "soft";
  */
 const SLUG_SKINS: Partial<Record<string, TrEditorialSkinId>> = {
   lilabutik: "atelier",
-  tohumluktan: "natural",
   jackyboutique: "soft",
 };
 

@@ -11,9 +11,9 @@ import {
 
 const model = {
   productId: 133,
-  productName: "TOHUMLUKTAN &amp; TEOFARM Hatay Lezzetleri Paketi",
+  productName: "DOGADAN &amp; TERRAFARM Ege Lezzetleri Paketi",
   productPriceKDVIncluded: 2750.0000400000004,
-  brandName: "TEOFARM",
+  brandName: "TERRAFARM",
   totalStockAmount: 20,
   productVariantData: [],
   productImages: [
@@ -26,12 +26,12 @@ const model = {
 
 function page(overrides: Record<string, unknown> = {}, extra = ""): string {
   return `<html><head>
-<meta property="og:title" content="Hatay&#39;ın Mirası Lezzet Sepeti" />
+<meta property="og:title" content="Ege&#39;nin Mirası Lezzet Sepeti" />
 <meta property="og:description" content="Odun ateşinde nar ekşisi" />
 </head><body>
 <script>var other = {"a":1}; var productDetailModel = ${JSON.stringify({ ...model, ...overrides })};
 var next = 1;</script>
-<div class="Formline OnYaziContent" id="divOnyazi"><span><div class="inner"><p>Hatay&apos;ın <b>lezzetleri</b></p></div><p>İkinci</p></span></div>
+<div class="Formline OnYaziContent" id="divOnyazi"><span><div class="inner"><p>Ege&apos;nin <b>lezzetleri</b></p></div><p>İkinci</p></span></div>
 <div id="after">sonra</div>${extra}</body></html>`;
 }
 
@@ -39,9 +39,9 @@ describe("parseTicimaxProductPage", () => {
   it("reads name, price, maker, stock, photos, category and description", () => {
     const product = parseTicimaxProductPage(page())!;
     assert.equal(product.externalId, "133");
-    assert.equal(product.name, "TOHUMLUKTAN & TEOFARM Hatay Lezzetleri Paketi");
+    assert.equal(product.name, "DOGADAN & TERRAFARM Ege Lezzetleri Paketi");
     assert.equal(product.priceKurus, 275000);
-    assert.equal(product.brand, "Teofarm");
+    assert.equal(product.brand, "Terrafarm");
     assert.equal(product.stock, 20);
     assert.equal(product.categoryName, "Gıda Paketleri");
     assert.equal(product.hasOptions, false);
@@ -51,7 +51,7 @@ describe("parseTicimaxProductPage", () => {
     ]);
     assert.match(product.descriptionHtml!, /<p>İkinci<\/p>/);
     assert.doesNotMatch(product.descriptionHtml!, /sonra/);
-    assert.equal(product.seoTitle, "Hatay'ın Mirası Lezzet Sepeti");
+    assert.equal(product.seoTitle, "Ege'nin Mirası Lezzet Sepeti");
     assert.equal(product.seoDescription, "Odun ateşinde nar ekşisi");
   });
 
@@ -106,7 +106,7 @@ describe("pieces", () => {
   });
 
   it("title-cases upper-case maker names the Turkish way", () => {
-    assert.equal(titleCaseBrand("TEOFARM"), "Teofarm");
+    assert.equal(titleCaseBrand("TERRAFARM"), "Terrafarm");
     assert.equal(titleCaseBrand("DEFNE APOLLON İPEKÇİLİK"), "Defne Apollon İpekçilik");
     assert.equal(titleCaseBrand("Verdaa"), "Verdaa");
   });

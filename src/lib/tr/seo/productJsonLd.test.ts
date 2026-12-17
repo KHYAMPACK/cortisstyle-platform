@@ -4,18 +4,18 @@ import { buildProductJsonLd, jsonLdScript } from "./productJsonLd";
 
 const base = {
   product: {
-    title: "Hatay Lezzetleri Paketi",
+    title: "Ege Lezzetleri Paketi",
     description: "Sepet içeriği: zeytinyağı, salça.",
     priceKurus: 275_000,
     status: "available" as const,
     stock: 4,
     images: ["https://cdn.example/a.jpg", "/tr/img/b.jpg", "data:image/png;base64,xx", ""],
-    brand: "Teofarm",
+    brand: "Terrafarm",
     sku: "HLP-1",
   },
-  url: "https://tohumluktan.com.tr/urun/hatay-lezzetleri-paketi",
-  origin: "https://tohumluktan.com.tr",
-  sellerName: "Tohumluktan",
+  url: "https://ornek.com.tr/urun/ege-lezzetleri-paketi",
+  origin: "https://ornek.com.tr",
+  sellerName: "Örnek Dükkan",
 };
 
 describe("buildProductJsonLd", () => {
@@ -24,9 +24,9 @@ describe("buildProductJsonLd", () => {
     assert.equal(data["@type"], "Product");
     assert.deepEqual(data.image, [
       "https://cdn.example/a.jpg",
-      "https://tohumluktan.com.tr/tr/img/b.jpg",
+      "https://ornek.com.tr/tr/img/b.jpg",
     ]);
-    assert.deepEqual(data.brand, { "@type": "Brand", name: "Teofarm" });
+    assert.deepEqual(data.brand, { "@type": "Brand", name: "Terrafarm" });
     const offers = data.offers as Record<string, unknown>;
     assert.equal(offers.price, "2750.00");
     assert.equal(offers.priceCurrency, "TRY");

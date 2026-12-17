@@ -245,7 +245,7 @@ export function readExportProducts(rows: string[][]): ExportProduct[] {
   return products;
 }
 
-/** "TEOFARM" → "Teofarm"; fixes from the client's own list win; placeholders → null. */
+/** "TERRAFARM" → "Terrafarm"; fixes from the client's own list win; placeholders → null. */
 export function cleanBrand(raw: string | null, fixes: Record<string, string | null> = {}): string | null {
   const name = (raw ?? "").replace(/\s+/g, " ").trim();
   if (!name) return null;
